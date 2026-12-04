@@ -10,7 +10,7 @@
     "build:static": "node scripts/build-static.mjs"
   },
   "engines": {
-    "node": ">=20"
+    "node": "24.x"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0"

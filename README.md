@@ -1,4 +1,5 @@
 # Abylaikhan Kairkhanov, interactive CV
+nLive: https://portfolio-amber-beta-16.vercel.app
 
 An AI engineer's CV as a small playfield. Seven cards along the top hold the CV sections. Below them lives a hand-drawn engineer in a red hard hat; under him is a dark terminal that prints the CV.
 
