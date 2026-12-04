@@ -1,20 +1,30 @@
 # Abylaikhan Kairkhanov, interactive CV
 
-The CV of an AI engineer drawn as one sheet of a construction drawing set. The building is the CV: the foundation is education, the floors are the profile, experience, skills and results, the roof is contact. A tower crane installs a floor for each section you open. Next to the drawing, a console answers questions about his work from the CV only, and every answer cites the CV line it used.
+An AI engineer's CV as a small playfield. Seven cards along the top hold the CV sections. Below them lives a hand-drawn engineer in a red hard hat; under him is a dark terminal that prints the CV.
+
+Pick a card and he runs to it, fires at it, and the terminal types the command and prints that section. Type a command yourself, or ask a question in your own words: the terminal answers from the CV only, and every answer cites the CV line it used. Click the engineer to talk to him.
 
 Plain HTML, CSS and JavaScript (ES modules), with no build step and no framework. One serverless function, for the AI answers.
 
 ## How answers work
 
-Every CV line has a stable id, such as `dan-2` or `ftt-1`. The console tries three sources in order and says which one answered:
+Every CV line has a stable id, such as `dan-2` or `ftt-1`. The terminal tries three sources in order and says which one answered:
 
 1. **Claude inside claude.ai**, when the page runs as a claude.ai artifact.
 2. **`/api/chat`**, a Vercel function that calls the Claude API with the whole CV as context. It needs `ANTHROPIC_API_KEY`.
 3. **Search in the browser**: BM25 over the CV lines, with no model. It quotes the matching lines as written, and when nothing matches well enough it says the CV does not cover the question. This path always works, including on a static host with no key.
 
-Model answers then go through the same citation check: unknown ids are replaced with the line that actually supports the sentence, or removed, and the console lists every repair. The trace above each answer shows the real stages: route, retrieve, context gate, generate, citations.
+Model answers then go through the same citation check: unknown ids are replaced with the line that actually supports the sentence, or removed, and the terminal lists every repair. Above each answer a short trace shows the real stages: route, retrieve, gate, generate, cite. Click an id to print its line (`source dan-2`).
 
-`check` (or the "Check a job post" chip) compares pasted job requirements with the CV, line by line, in the browser.
+The AI speaks in the first person, as the engineer on the page, and says it is an AI answering from the CV if asked.
+
+`check` compares pasted job requirements with the CV, line by line, in the browser.
+
+## Commands
+
+`whoami` `results` `experience` `projects` `skills` `education` `contact` print the sections. Also: `help`, `ls`, `check`, `cv` (PDFs), `email`, `linkedin`, `github`, `talk`, `snow`, `lang ru` / `lang en`, `source <id>`, `clear`, and `hire` (try `sudo hire`). Anything else is a question.
+
+Keyboard: `/` focuses the prompt, ↑ and ↓ walk through earlier commands, Tab completes a command, Esc stops an answer and closes the speech bubble.
 
 ## Run locally
 
@@ -46,11 +56,11 @@ The rate limit lives in the function's memory, so treat it as a brake rather tha
 
 ## Edit the CV
 
-All facts live in [`public/data/cv.js`](public/data/cv.js), in English and Russian. Interface text lives in [`public/js/i18n.js`](public/js/i18n.js). After editing:
+All facts live in [`public/data/cv.js`](public/data/cv.js), in English and Russian: the CV lines, the measured results, the scale facts and the projects (each project names the CV lines it comes from). Interface text and the engineer's lines live in [`public/js/i18n.js`](public/js/i18n.js). After editing:
 
 ```bash
-npm run check          # ids are unique, both languages are present, every number in Results appears in its source line
-npm run build:static   # bakes the English CV into index.html, for search engines and visitors without JavaScript
+npm run check          # unique ids, both languages, every number in Results and Projects appears in its source line
+npm run build:static   # bakes the English CV and the card icons into index.html, for search engines and visitors without JavaScript
 ```
 
 The PDFs are in `public/cv/`.
@@ -59,16 +69,18 @@ The PDFs are in `public/cv/`.
 
 ```
 api/chat.js            Claude API answers with citations (Vercel function)
-public/index.html      the page; the CV block between cv:start and cv:end is generated
-public/css/site.css    the sheet: light (paper) and dark (cyanotype) themes
+public/index.html      the page; the CV between cv:start and cv:end is generated
+public/css/site.css    page, cards, stage, speech bubble, terminal
 public/data/cv.js      every fact on the site, with line ids
-public/js/app.js       page glue: language, theme, console, drawing, CV sheets
-public/js/scene.js     the SVG drawing: building, crane, revision clouds, stamp
+public/js/app.js       page glue: cards, language, the engineer, the terminal
+public/js/mascot.js    the engineer in the hard hat: drawing, moods, running, firing, snow
 public/js/console.js   commands, questions, answer trace, citations, job-post check
+public/js/render.js    CV sections as terminal output, shared by the browser and build-static
+public/js/pixel.js     pixel font for the name banner, and the card icons
+public/js/dither.js    dithered pictures in little windows
 public/js/answer.js    answer chain: claude.ai, /api/chat, browser search
 public/js/rag.js       BM25 retrieval, context gate, citation repair, job-post matching
-public/js/render.js    CV sections as HTML, shared by the browser and build-static
-scripts/               dev server, data check, static CV build
+scripts/               dev server, data check, static build
 ```
 
-Keyboard: `/` focuses the console, ↑ and ↓ walk through earlier commands, Tab completes a command, Esc stops an answer. Try `help`.
+Motion follows `prefers-reduced-motion`: with it on, the engineer stands still, nothing types or snows, and every section prints at once.

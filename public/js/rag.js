@@ -152,10 +152,10 @@ export function answerOffline(index, query, lang) {
   let parts;
   if (!pass) {
     parts = [{ text: lang === 'ru'
-      ? 'В резюме нет ответа на этот вопрос. Лучше спросить его напрямую:'
-      : 'The CV does not answer this. Best to ask him directly:' }, { cite: 'contact' }];
+      ? 'В моём резюме нет ответа на этот вопрос. Лучше спросите меня напрямую:'
+      : 'My CV does not cover this. Best to ask me directly:' }, { cite: 'contact' }];
   } else {
-    parts = [{ text: lang === 'ru' ? 'Из резюме:' : 'From the CV:' }];
+    parts = [{ text: lang === 'ru' ? 'Из моего резюме:' : 'From my CV:' }];
     for (const h of keep) parts.push({ bullet: h.line[lang], cite: h.id });
   }
   return {

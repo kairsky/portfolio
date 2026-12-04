@@ -1,187 +1,215 @@
-// Page glue: language, theme, the question console, the drawing and the CV sheets.
+// Page glue: language, the section cards, the terminal, the engineer on the stage, the snow.
 import { STR, initialLang, saveLang } from './i18n.js';
-import { CV, RESULTS, FACTS } from '../data/cv.js';
-import { renderSection, renderCV, SECTIONS } from './render.js';
+import { CV } from '../data/cv.js';
+import { SECTIONS, CMD } from './render.js';
 import { createConsole } from './console.js';
-import { createScene } from './scene.js';
-import { probe, LINES } from './answer.js';
+import { probe } from './answer.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const doc = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const phone = matchMedia('(max-width: 760px)');
+
+// The drawn parts load on their own: if one of them fails, the CV still works.
+const [pixel, dither, drawn] = await Promise.all([
+  import('./pixel.js').catch((e) => { console.warn('pixel.js', e); return null; }),
+  import('./dither.js').catch((e) => { console.warn('dither.js', e); return null; }),
+  import('./mascot.js').catch((e) => { console.warn('mascot.js', e); return null; }),
+]);
 
 let lang = initialLang();
 let source = 'checking';
+const S = () => STR[lang];
+const t = (key) => key.split('.').reduce((o, k) => (o == null ? undefined : o[k]), STR[lang]);
 
-const path = (obj, key) => key.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
-const t = (key) => (key === 'name' || key === 'short' ? CV[key][lang] : path(STR[lang], key));
-
-// which floor of the drawing a cited CV line belongs to
-const SECTION_OF = new Map(LINES.map((l) => [l.id, l.section]));
-const RESULT_SRC = new Set([...RESULTS, ...FACTS].map((r) => r.src));
-function sectionsFor(ids) {
-  const out = new Set();
-  for (const id of ids) {
-    if (SECTION_OF.has(id)) out.add(SECTION_OF.get(id));
-    if (RESULT_SRC.has(id)) out.add('results');
+// ---------- cards ----------
+const cards = new Map($$('.target').map((a) => [a.dataset.sec, a]));
+if (pixel) {
+  for (const span of $$('[data-icon]')) {
+    if (!span.querySelector('svg')) span.innerHTML = pixel.iconSVG(span.dataset.icon); // trusted: built by pixel.js
   }
-  return [...out];
 }
-const COUNTS = Object.fromEntries(SECTIONS.map((s) => [s, s === 'results' ? RESULTS.length + FACTS.length : LINES.filter((l) => l.section === s).length]));
-
-// ---------- theme: white paper or cyanotype ----------
-const THEME_KEY = 'ak-theme';
-function currentTheme() {
-  if (doc.dataset.theme === 'light' || doc.dataset.theme === 'dark') return doc.dataset.theme;
-  return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+function setLive(sec) {
+  for (const [name, card] of cards) {
+    card.classList.toggle('is-live', name === sec);
+    if (name === sec) card.setAttribute('aria-current', 'true');
+    else card.removeAttribute('aria-current');
+  }
 }
-function setTheme(v, save) {
-  doc.dataset.theme = v;
-  $('[data-theme-toggle]')?.setAttribute('aria-pressed', String(v === 'dark'));
-  $$('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', v === 'dark' ? '#0c2a4d' : '#ffffff'));
-  if (save) try { localStorage.setItem(THEME_KEY, v); } catch {}
+function bonk(card) {
+  if (!card || reduced) return;
+  card.classList.remove('is-shake');
+  void card.offsetWidth;
+  card.classList.add('is-shake');
 }
 
-// ---------- the question console ----------
-function sectionNode(name) {
-  // the console gets a copy of the section without ids, so the CV sheets below keep the anchors
-  const tpl = document.createElement('template');
-  tpl.innerHTML = renderSection(name, lang);
-  tpl.content.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
-  tpl.content.querySelectorAll('[aria-labelledby]').forEach((el) => el.removeAttribute('aria-labelledby'));
-  const wrap = document.createElement('div');
-  wrap.className = 'out-sec';
-  wrap.append(tpl.content);
-  return wrap;
+// ---------- the engineer on the stage ----------
+let mascot = null;
+try {
+  if (drawn) {
+    mascot = drawn.createMascot({
+      field: $('.field'),
+      stage: $('[data-stage]'),
+      canvas: $('[data-stage-canvas]'),
+      hit: $('[data-hit]'),
+      bubble: $('[data-bubble]'),
+      ambient: $('[data-ambient]'),
+      reduced,
+      lines: () => {
+        const m = S().mascot;
+        return { hi: m.hi, startle: m.startle, comeBack: m.comeBack, think: m.think, sleep: m.sleep };
+      },
+      onTalk: () => talkMenu(),
+    });
+  }
+} catch (err) {
+  console.warn('mascot', err);
+  mascot = null;
 }
+if (!mascot) $('[data-hit]')?.setAttribute('hidden', '');
+const restingActivity = () => (phone.matches ? 'type' : 'idle');
+const readingTime = (text) => Math.min(9000, 2400 + String(text).length * 45);
+function say(text, opts = {}) { if (mascot) mascot.say(text, { ms: readingTime(text), ...opts }); }
 
-const con = createConsole({
-  root: $('#ask'),
-  getLang: () => lang,
-  setLang: (l) => setLang(l),
-  onSection: sectionNode,
-  onCite: (id) => jumpTo(id),
-  onEvent,
-  reduced,
-});
-
-// ---------- the drawing ----------
-const scene = createScene({
-  svg: $('[data-scene]'),
-  labels: $('.floors'),
-  live: $('[data-scene-live]'),
-  t,
-  getLang: () => lang,
-  reduced,
-  onBuilt: () => setSheet(),
-  onComplete: () => finished(),
-});
-scene.setCounts(COUNTS);
-scene.prebuild(['education']); // the foundation is poured before the visitor arrives
-
-function onEvent(type, info) {
-  if (type === 'section') { scene.show(info.name); setSheet(); }
-  else if (type === 'ask') scene.busy(true);
-  else if (type === 'answered') {
-    scene.busy(false);
-    if (info.source) setSource(info.source);
-    scene.inspect(sectionsFor(info.cites || []));
-  } else if (type === 'failed') scene.busy(false);
-  else if (type === 'check') scene.inspect(sectionsFor(info.cites || []), { build: false });
-}
-
-for (const b of $$('.floors [data-sec]')) {
-  b.addEventListener('click', () => {
-    const sec = b.dataset.sec;
-    if (!scene.isBuilt(sec)) scene.show(sec);
-    con.exec(sec);
+function talkMenu() {
+  if (!mascot) return;
+  const m = S().mascot;
+  const answer = (key) => ({ label: m.menu[key], onPick: () => say(m.answers[key]) });
+  mascot.say(m.ask, {
+    talk: true,
+    options: [
+      { label: m.menu.own, onPick: () => { say(m.answers.own); con.focus(); } },
+      answer('what'), answer('best'), answer('gpu'), answer('study'), answer('reach'),
+      { label: m.menu.bye, onPick: () => say(m.answers.bye, { ms: 2400 }) },
+    ],
   });
 }
 
-function setSheet() {
-  const cell = $('[data-tb-sheet]');
-  if (cell) cell.textContent = String(scene.builtCount());
+// ---------- the terminal ----------
+function decorate(art) {
+  const slots = $$('.art-slot', art);
+  if (!slots.length) return false;
+  if (!dither) { slots.forEach((s) => s.remove()); return false; }
+  let made = 0;
+  for (const slot of slots) {
+    try {
+      const fig = dither.artWindow(slot.dataset.art, { title: slot.dataset.title, small: 'small' in slot.dataset, reduced });
+      fig.setAttribute('aria-hidden', 'true');
+      slot.replaceWith(fig);
+      made++;
+    } catch (err) {
+      console.warn('artWindow', err);
+      slot.remove();
+    }
+  }
+  return made > 0;
 }
 
-function finished() {
-  // the visitor checked every floor: the title block's Checked cell is signed by them
-  const cell = $('[data-i18n="ui.tb.checker"]');
-  if (cell) { cell.dataset.i18n = 'ui.tb.you'; cell.textContent = t('ui.tb.you'); cell.classList.add('tb-you'); }
+const SNOW_KEY = 'ak-snow';
+const con = createConsole({
+  root: $('#term'),
+  getLang: () => lang,
+  setLang: (l) => setLang(l),
+  onEvent,
+  decorate,
+  banner: pixel ? (lines) => pixel.bannerSVG(lines) : null,
+  actions: {
+    snow: () => {
+      if (!mascot) return null;
+      const on = mascot.snow();
+      try { localStorage.setItem(SNOW_KEY, on ? 'on' : 'off'); } catch {}
+      return on;
+    },
+    talk: () => talkMenu(),
+  },
+  reduced,
+});
+
+// ---------- sections: card click → the engineer runs there, fires, the terminal types ----------
+const seen = new Set();
+let allRead = false;
+let running = false;
+
+async function openSection(sec) {
+  const card = cards.get(sec);
+  setLive(sec);
+  if (mascot && !reduced && card) {
+    try {
+      await mascot.goTo(card);
+      await mascot.fireAt(card);
+    } catch (err) { console.warn('mascot', err); }
+  }
+  bonk(card);
+  await con.exec(CMD[sec], { via: 'card' });
+}
+for (const [sec, card] of cards) {
+  card.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (running) return;
+    running = true;
+    openSection(sec).finally(() => { running = false; });
+  });
+}
+
+function markSeen(sec) {
+  seen.add(sec);
+  cards.get(sec)?.classList.add('is-hit');
+  if (allRead || seen.size < SECTIONS.length) return false;
+  allRead = true;
+  const m = S().mascot;
   const p = document.createElement('p');
-  p.className = 'done';
-  p.append(t('ui.done') + ' ');
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.className = 'help-c';
-  b.dataset.run = 'hire';
-  b.textContent = 'hire';
-  p.append(b);
-  con.print(p);
+  p.append(m.allRead + ' ');
+  const a = document.createElement('a');
+  a.className = 'btn';
+  a.href = 'mailto:' + CV.contact.email;
+  a.textContent = S().email;
+  p.append(a);
+  setTimeout(() => {
+    con.print(p, 'out--done');
+    if (mascot) mascot.cheer().catch(() => {}).then(() => say(m.allRead, { ms: 7000 }));
+  }, reduced ? 0 : 900);
+  return true;
 }
 
-// ---------- citations: jump to the line in the CV sheets and mark it ----------
-const back = $('[data-back]');
-function jumpTo(id) {
-  const el = document.getElementById('l-' + id);
-  if (!el) return;
-  el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
-  el.classList.remove('is-hit');
-  void el.offsetWidth;
-  el.classList.add('is-hit');
-  clearTimeout(el._hit);
-  el._hit = setTimeout(() => el.classList.remove('is-hit'), 2800);
-  if (back) back.hidden = false;
+let typingTimer = 0;
+function onEvent(type, info) {
+  if (type === 'section') {
+    setLive(info.name);
+    const last = markSeen(info.name);
+    if (info.via === 'start' || last) return;
+    const card = cards.get(info.name);
+    if (info.via !== 'card' && mascot && !reduced && card) {
+      mascot.goTo(card).then(() => mascot.fireAt(card)).then(() => bonk(card)).catch(() => {});
+    } else if (info.via !== 'card') bonk(card);
+    say(S().mascot.quips[info.name]);
+  } else if (type === 'typing') {
+    if (!mascot) return;
+    mascot.wake();
+    mascot.setActivity('read');
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(() => mascot.setActivity(restingActivity()), 2600);
+  } else if (type === 'blur') {
+    if (mascot) { clearTimeout(typingTimer); mascot.setActivity(restingActivity()); }
+  } else if (type === 'ask') {
+    if (mascot) { clearTimeout(typingTimer); mascot.wake(); mascot.setActivity('type'); }
+  } else if (type === 'answered') {
+    if (info.source) setSource(info.source);
+    if (mascot) { mascot.setActivity(restingActivity()); say(S().mascot.answered, { ms: 2600 }); }
+  } else if (type === 'failed') {
+    if (mascot) mascot.setActivity(restingActivity());
+  }
 }
-document.addEventListener('click', (e) => {
-  const a = e.target.closest('a[href^="#l-"]');
-  if (!a || e.defaultPrevented) return; // the console already handled its own citation chips
-  e.preventDefault();
-  jumpTo(a.getAttribute('href').slice(3));
-});
-back?.addEventListener('click', () => {
-  $('#ask').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
-  back.hidden = true;
-  con.focus();
-});
-new IntersectionObserver((entries) => {
-  if (back && entries.some((en) => en.isIntersecting)) back.hidden = true;
-}, { threshold: 0.35 }).observe($('.hero'));
 
 // ---------- language ----------
 function setSource(s) {
   source = s;
   const el = $('[data-src]');
-  if (!el) return;
-  el.dataset.state = s;
-  el.textContent = t('ui.src.' + s) || '';
+  if (el) { el.dataset.state = s; el.textContent = t('src.' + s) || ''; }
 }
-
-function renderSugg() {
-  const box = $('[data-sugg]');
-  const chip = (text, run, cls = 'chip') => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = cls;
-    b.textContent = text;
-    b.addEventListener('click', () => con.exec(run));
-    return b;
-  };
-  box.replaceChildren(...t('ui.sugg').map((q) => chip(q, q)), chip(t('ui.checkChip'), 'check', 'chip chip-alt'));
-}
-
-function renderSheets(fresh) {
-  const body = $('[data-cv]');
-  if (fresh) body.innerHTML = renderCV(lang); // trusted: built from data/cv.js by render.js, every value escaped
-  $$('.sec', body).forEach((sec, i) => {
-    const h = sec.querySelector('h2');
-    if (h) h.dataset.n = String(i + 1).padStart(2, '0');
-  });
-}
-
 function applyText() {
   doc.lang = lang;
-  document.title = t('ui.title');
+  document.title = t('title');
   for (const el of $$('[data-i18n]')) {
     const v = t(el.dataset.i18n);
     if (typeof v === 'string') el.textContent = v;
@@ -193,30 +221,23 @@ function applyText() {
   for (const b of $$('[data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
   const pdf = $('[data-pdf]');
   if (pdf) pdf.href = CV.contact.pdf[lang];
-  const tb = $('[data-theme-toggle]');
-  if (tb) { tb.setAttribute('aria-label', t('ui.theme')); tb.title = t('ui.theme'); }
-  renderSugg();
   setSource(source);
 }
-
 function setLang(l) {
   if (l !== 'en' && l !== 'ru') return;
-  const changed = l !== lang;
   lang = l;
   saveLang(l);
   applyText();
-  if (changed) {
-    renderSheets(true);
-    con.relabel();
-    scene.setLang(l);
-  }
+  con.relabel();
+}
+for (const b of $$('[data-lang]')) {
+  b.addEventListener('click', () => { if (b.dataset.lang !== lang) con.exec('lang ' + b.dataset.lang); });
 }
 
-for (const b of $$('[data-lang]')) b.addEventListener('click', () => setLang(b.dataset.lang));
-$('[data-theme-toggle]')?.addEventListener('click', () => setTheme(currentTheme() === 'dark' ? 'light' : 'dark', true));
-
-// "/" focuses the console from anywhere on the page
+// ---------- keyboard ----------
 document.addEventListener('keydown', (e) => {
+  mascot?.wake();
+  if (e.key === 'Escape' && mascot) { mascot.hush(); return; }
   if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
   const tag = (e.target.tagName || '').toLowerCase();
   if (tag === 'input' || tag === 'textarea' || e.target.isContentEditable) return;
@@ -225,15 +246,12 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ---------- start ----------
-setTheme(currentTheme(), false);
 applyText();
-renderSheets(lang !== 'en' || !$('[data-cv] .sec'));
-if (lang !== 'en') { con.relabel(); scene.setLang(lang); }
-setSheet();
-con.intro();
+if (lang !== 'en') con.relabel();
+try { if (mascot && localStorage.getItem(SNOW_KEY) === 'off') mascot.snow(false); } catch {}
+con.welcome();
 setSource('checking');
 probe().then(setSource);
-setTimeout(() => {
-  if (!scene.isBuilt('summary')) scene.show('summary');
-  con.exec('summary');
-}, reduced ? 0 : 650);
+setLive('summary');
+setTimeout(() => con.exec('whoami', { via: 'start', scroll: false, auto: true }), reduced ? 0 : 700);
+setTimeout(() => say(S().mascot.hi, { ms: 5200 }), reduced ? 200 : 2600);

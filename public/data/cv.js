@@ -206,37 +206,96 @@ export const CV = {
 
 // Measured results, each tied to the CV line it comes from (src). Only numbers the CV states.
 // kind: 'cut' (smaller is better, after = share of before), 'gain' (bigger is better),
-// 'speed' (times faster), 'level' (a value reached).
+// 'speed' (times faster), 'level' (a share reached, in `level` percent).
+// tag names the "after" bar; the terminal draws before/after bars 32 blocks wide.
 export const RESULTS = [
   {
     id: 'r-vram', src: 'ftt-1', kind: 'cut', before: 100, after: 40, value: '−60%',
-    label: { en: 'Training VRAM, QLoRA 4-bit', ru: 'VRAM при обучении, QLoRA 4-bit' },
-    note: { en: 'Fine-tuning a Qwen LLM now fits on a single GPU.', ru: 'Дообучение Qwen помещается на одну GPU.' },
+    tag: { en: 'QLoRA', ru: 'QLoRA' },
+    label: { en: 'Training VRAM when fine-tuning Qwen', ru: 'VRAM при дообучении Qwen' },
+    note: { en: 'The fine-tune now fits on a single GPU.', ru: 'Дообучение помещается на одну GPU.' },
   },
   {
     id: 'r-acc', src: 'ftt-1', kind: 'gain', before: 100, after: 115, value: '+15%',
+    tag: { en: 'fine-tuned', ru: 'после' },
     label: { en: 'Answer accuracy in the target domain', ru: 'Точность ответов в целевом домене' },
     note: { en: 'After fine-tuning on the corporate dataset.', ru: 'После дообучения на корпоративном датасете.' },
   },
   {
     id: 'r-lat', src: 'ftt-3', kind: 'cut', before: 100, after: 65, value: '−35%',
-    label: { en: 'Response latency on vLLM', ru: 'Задержка генерации на vLLM' },
-    note: { en: 'Continuous batching and PagedAttention on an A10G, 24 GB.', ru: 'Continuous batching и PagedAttention на A10G, 24 ГБ.' },
-  },
-  {
-    id: 'r-search', src: 'ftt-4', kind: 'level', value: '< 150 ms', sub: { en: 'at 94% Top-10 hit rate', ru: 'при Top-10 Hit Rate 94%' },
-    label: { en: 'Semantic search latency, Qdrant HNSW', ru: 'Задержка семантического поиска, Qdrant HNSW' },
-    note: { en: 'After tuning the HNSW index parameters.', ru: 'После настройки параметров HNSW-индекса.' },
+    tag: { en: 'vLLM', ru: 'vLLM' },
+    label: { en: 'Response latency on an A10G, 24 GB', ru: 'Задержка ответа на A10G, 24 ГБ' },
+    note: { en: 'Continuous batching and PagedAttention.', ru: 'Continuous batching и PagedAttention.' },
   },
   {
     id: 'r-xml', src: 'fcb-2', kind: 'speed', before: 1, after: 5, value: '5×',
-    label: { en: 'Checks of large XML files', ru: 'Проверка крупных XML-файлов' },
-    note: { en: 'Faster than the original solution, in Go.', ru: 'Быстрее исходного решения, на Go.' },
+    tag: { en: 'optimized', ru: 'после' },
+    label: { en: 'Checks of large XML files, in Go', ru: 'Проверка крупных XML-файлов, Go' },
+    note: { en: 'Against the original solution.', ru: 'Относительно исходного решения.' },
   },
   {
-    id: 'r-tests', src: 'fcb-4', kind: 'level', value: '~80%',
+    id: 'r-search', src: 'ftt-4', kind: 'level', level: 94, value: '94%',
+    tag: { en: 'Top-10 hit', ru: 'Top-10 hit' },
+    label: { en: 'Semantic search under 150 ms, Qdrant HNSW', ru: 'Семантический поиск быстрее 150 мс, Qdrant HNSW' },
+    note: { en: 'Hit rate after tuning the HNSW index parameters.', ru: 'Hit rate после настройки параметров HNSW-индекса.' },
+  },
+  {
+    id: 'r-tests', src: 'fcb-4', kind: 'level', level: 80, value: '~80%',
+    tag: { en: 'covered', ru: 'покрыто' },
     label: { en: 'Critical logic covered by tests', ru: 'Критическая логика покрыта тестами' },
     note: { en: 'With CI/CD on GitHub Actions and Docker.', ru: 'Вместе с CI/CD на GitHub Actions и Docker.' },
+  },
+];
+
+// Systems I built, each a view on the CV lines it comes from (src). No facts beyond those lines.
+export const PROJECTS = [
+  {
+    id: 'p-comply', job: 'dan', src: ['dan-1'],
+    name: { en: 'Building-code compliance RAG', ru: 'RAG-проверка по нормам РК' },
+    text: {
+      en: 'A production multi-stage RAG pipeline on AWS that automates compliance checks against Kazakhstan building codes, with a context-quality gate and citation repair for code-clause references.',
+      ru: 'Многоэтапный production RAG-пайплайн на AWS, который автоматизирует проверку соответствия строительным нормам РК: фильтр качества контекста и citation repair для ссылок на пункты норм.',
+    },
+  },
+  {
+    id: 'p-graph', job: 'dan', src: ['dan-4'],
+    name: { en: 'GraphRAG over BIM models', ru: 'GraphRAG по BIM-моделям' },
+    text: {
+      en: 'A hybrid GraphRAG subsystem on Neo4j. My Node.js IFC-to-Fragments converter ingests BIM models with millions of entities; spatial relationships between elements become Cypher queries for automated audits.',
+      ru: 'Гибридный GraphRAG на Neo4j. Мой Node.js-конвертер IFC → Fragments принимает BIM-модели с миллионами сущностей; пространственные связи элементов становятся Cypher-запросами для автоматизированного аудита.',
+    },
+  },
+  {
+    id: 'p-infer', job: 'dan', src: ['dan-2', 'dan-5'],
+    name: { en: 'Inference on one GPU', ru: 'Инференс на одной GPU' },
+    text: {
+      en: 'Qwen3.6-27B (FP8) on vLLM, with BGE-M3 and BGE-Reranker-v2-m3 on Hugging Face TEI, all on one AWS EC2 g6e.4xlarge (NVIDIA L40S, 48 GB). Prometheus and Grafana track VRAM utilization and inference latency.',
+      ru: 'Qwen3.6-27B (FP8) на vLLM, BGE-M3 и BGE-Reranker-v2-m3 на Hugging Face TEI — всё на одном AWS EC2 g6e.4xlarge (NVIDIA L40S, 48 ГБ). Prometheus и Grafana следят за утилизацией VRAM и задержками инференса.',
+    },
+  },
+  {
+    id: 'p-gate', job: 'dan', src: ['dan-3'],
+    name: { en: 'Intent Gate', ru: 'Intent Gate' },
+    text: {
+      en: 'A low-latency router on a quantized 4B LLM. It classifies user intent and routes traffic between local models and fallback cloud APIs.',
+      ru: 'Low-latency роутер на квантованной 4B-LLM. Классифицирует намерения пользователей и распределяет трафик между локальными моделями и резервными облачными API.',
+    },
+  },
+  {
+    id: 'p-text', job: 'ftt', src: ['ftt-2', 'ftt-4'],
+    name: { en: 'Text-analytics platform', ru: 'Платформа текстовой аналитики' },
+    text: {
+      en: 'Semantic analysis of 50,000+ unstructured documents: multilingual-e5-large embeddings, Qdrant HNSW search, a bge-reranker-large cross-encoder. Search latency under 150 ms at a 94% Top-10 hit rate.',
+      ru: 'Семантический анализ 50 000+ неструктурированных документов: эмбеддинги multilingual-e5-large, поиск Qdrant HNSW, кросс-энкодер bge-reranker-large. Задержка поиска < 150 мс при Top-10 Hit Rate 94%.',
+    },
+  },
+  {
+    id: 'p-qush', job: 'qush', src: ['qush-1', 'qush-2'],
+    name: { en: 'QUSH, sports-venue booking', ru: 'QUSH, бронирование площадок' },
+    text: {
+      en: 'A student-startup MVP that reached the final of a student research competition. I built the FastAPI / PostgreSQL backend and the React frontend: venue search, time slots, payments, bookings.',
+      ru: 'MVP студенческого стартапа, вышедший в финал конкурса научно-исследовательских работ студентов. Я сделал backend (FastAPI, PostgreSQL) и frontend (React): поиск площадок, слоты, оплата, бронирование.',
+    },
   },
 ];
 
