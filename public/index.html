@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Abylaikhan Kairkhanov, AI Engineer</title>
+  <meta name="description" content="Interactive CV of Abylaikhan Kairkhanov, AI engineer in Astana: production RAG and GraphRAG for compliance checks against Kazakhstan building codes, self-hosted LLM inference on vLLM. Ask the CV; every answer cites its source line.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c2a4d" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="alternate" hreflang="en" href="./">
+  <meta property="og:type" content="profile">
+  <meta property="og:title" content="Abylaikhan Kairkhanov, AI Engineer">
+  <meta property="og:description" content="RAG and GraphRAG for building-code compliance, self-hosted inference on one L40S. An interactive CV you can question; answers cite their source lines.">
+  <meta property="og:image" content="og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/site.css">
+  <script>try{var t=localStorage.getItem('ak-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Abylaikhan Kairkhanov",
+    "alternateName": "Каирханов Абылайхан",
+    "jobTitle": "AI Engineer",
+    "email": "mailto:kairkhanovabylai@gmail.com",
+    "address": { "@type": "PostalAddress", "addressLocality": "Astana", "addressCountry": "KZ" },
+    "worksFor": { "@type": "Organization", "name": "DAN and PARTNERS" },
+    "alumniOf": { "@type": "CollegeOrUniversity", "name": "Astana IT University" },
+    "knowsAbout": ["RAG", "GraphRAG", "LLM inference", "vLLM", "Qdrant", "Neo4j", "QLoRA", "BIM / IFC"],
+    "knowsLanguage": ["kk", "ru", "en"],
+    "sameAs": ["https://www.linkedin.com/in/abylai-kairkhanov-b8b59929a", "https://github.com/kairsky"]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#ask" data-i18n="ui.skip">Skip to the question console</a>
+
+  <div class="sheet">
+    <header class="top">
+      <div class="id">
+        <h1 class="name" data-i18n="name">Abylaikhan Kairkhanov</h1>
+        <p class="tagline" data-i18n="ui.tagline">AI engineer in Astana. I build RAG and GraphRAG systems that automate compliance checks against Kazakhstan building codes, and I self-host the models they run on.</p>
+      </div>
+      <div class="tools">
+        <div class="lang" role="group" aria-label="Language" data-i18n-aria="ui.langLabel">
+          <button type="button" class="lang-b" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-b" data-lang="ru" aria-pressed="false">RU</button>
+        </div>
+        <button type="button" class="theme-b" data-theme-toggle aria-pressed="false" aria-label="Blueprint mode" title="Blueprint mode"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.75" y="2.75" width="14.5" height="14.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.75 17.25 17.25 2.75v14.5z" fill="currentColor"/></svg></button>
+        <a class="link-pdf" href="cv/Abylaikhan_Kairkhanov_CV_EN.pdf" target="_blank" rel="noopener" data-pdf data-i18n="ui.pdf">CV, PDF</a>
+        <a class="btn" href="mailto:kairkhanovabylai@gmail.com" data-i18n="ui.email">Write to me</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="ask-title">
+        <div class="drawing" data-drawing>
+          <svg class="scene" data-scene aria-hidden="true" focusable="false"></svg>
+          <nav class="floors" aria-label="CV sections" data-i18n-aria="ui.index">
+            <ul>
+              <li><button type="button" class="fl" data-sec="contact"><span class="fl-n" data-i18n="ui.floors.contact">Contact</span></button></li>
+              <li><button type="button" class="fl" data-sec="results"><span class="fl-n" data-i18n="ui.floors.results">Results</span></button></li>
+              <li><button type="button" class="fl" data-sec="skills"><span class="fl-n" data-i18n="ui.floors.skills">Skills</span></button></li>
+              <li><button type="button" class="fl" data-sec="experience"><span class="fl-n" data-i18n="ui.floors.experience">Experience</span></button></li>
+              <li><button type="button" class="fl" data-sec="summary"><span class="fl-n" data-i18n="ui.floors.summary">Profile</span></button></li>
+              <li><button type="button" class="fl" data-sec="education"><span class="fl-n" data-i18n="ui.floors.education">Education</span></button></li>
+            </ul>
+          </nav>
+          <p class="sr-only" aria-live="polite" data-scene-live></p>
+        </div>
+
+        <section class="ask" id="ask" aria-labelledby="ask-title">
+          <header class="ask-h">
+            <h2 id="ask-title" data-i18n="ui.askTitle">Ask the CV</h2>
+            <span class="ask-src" data-src>answers: CV search in your browser</span>
+          </header>
+          <div class="ask-log" data-con-log role="log" aria-live="polite" aria-relevant="additions" tabindex="0"></div>
+          <div class="ask-sugg" data-sugg></div>
+          <form class="ask-f" data-con-form autocomplete="off">
+            <label class="sr-only" for="q" data-i18n="placeholder">Ask about his work, or type help</label>
+            <input id="q" name="q" type="text" data-con-input enterkeyhint="send" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="600" placeholder="Ask about his work, or type help">
+            <button type="submit" class="btn btn-ask" data-con-run>Ask</button>
+          </form>
+          <table class="tb" aria-label="Title block">
+            <tr><th data-i18n="ui.tb.designed">Designed</th><td data-i18n="short">Abylaikhan</td><td class="tb-title" rowspan="2" colspan="2" data-i18n="ui.tb.title">AI engineer, interactive CV</td><th data-i18n="ui.tb.stage">Stage</th><th data-i18n="ui.tb.sheet">Sheet</th><th data-i18n="ui.tb.sheets">Sheets</th></tr>
+            <tr><th data-i18n="ui.tb.checked">Checked</th><td data-i18n="ui.tb.checker">AI gate</td><td>P</td><td data-tb-sheet>1</td><td>6</td></tr>
+            <tr><td class="tb-code" colspan="4">AK-CV-2026</td><td class="tb-org" colspan="3" data-i18n="ui.tb.org">Astana, 2026</td></tr>
+          </table>
+        </section>
+      </section>
+
+      <div class="cv" id="cv">
+        <header class="cv-h">
+          <h2 data-i18n="ui.cvTitle">The whole CV</h2>
+          <p data-i18n="ui.cvNote">Every line has an id. The console cites these ids, so you can check any answer against the source.</p>
+        </header>
+        <div class="cv-body" data-cv>
+<!-- cv:start -->
+<section class="sec" id="summary" data-sec="summary" aria-labelledby="h-summary">
+  <h2 id="h-summary">Summary</h2>
+  <p class="ln" id="l-sum" data-id="sum"><span class="ln-t">AI Engineer with 2+ years building LLM and RAG systems and 3+ years in software development. Specializing in RAG and GraphRAG pipelines, self-hosted LLM inference (vLLM, FP8 / 4-bit quantization) and vector and graph search (Qdrant, Neo4j) on AWS GPU infrastructure. Currently automating compliance checks against Kazakhstan building codes.</span> <a class="ln-id" href="#l-sum" aria-label="sum">sum</a></p>
+  <dl class="kv">
+    <div><dt>Based</dt><dd>Astana, Kazakhstan</dd></div>
+    <div><dt>Now</dt><dd>AI Engineer, DAN and PARTNERS</dd></div>
+    <div><dt>Speaks</dt><dd>Kazakh (native), Russian (C1), English (B2)</dd></div>
+    <div><dt>Email</dt><dd><a href="mailto:kairkhanovabylai@gmail.com">kairkhanovabylai@gmail.com</a></dd></div>
+  </dl>
+</section>
+<section class="sec" id="results" data-sec="results" aria-labelledby="h-results">
+  <h2 id="h-results">Measured results</h2>
+  <ul class="results"><li class="res" id="l-r-vram" data-kind="cut" data-src="ftt-1">
+    <span class="res-v">−60%</span>
+    <span class="res-l">Training VRAM, QLoRA 4-bit</span>
+    <span class="bars" aria-hidden="true"><span class="bar bar-b" style="--w:100.0"></span><span class="bar bar-a" style="--w:40.0"></span></span>
+    <span class="res-n">Fine-tuning a Qwen LLM now fits on a single GPU. <a class="cite" href="#l-ftt-1" data-cite="ftt-1" title="Source line">ftt-1</a></span>
+  </li>
+<li class="res" id="l-r-acc" data-kind="gain" data-src="ftt-1">
+    <span class="res-v">+15%</span>
+    <span class="res-l">Answer accuracy in the target domain</span>
+    <span class="bars" aria-hidden="true"><span class="bar bar-b" style="--w:87.0"></span><span class="bar bar-a" style="--w:100.0"></span></span>
+    <span class="res-n">After fine-tuning on the corporate dataset. <a class="cite" href="#l-ftt-1" data-cite="ftt-1" title="Source line">ftt-1</a></span>
+  </li>
+<li class="res" id="l-r-lat" data-kind="cut" data-src="ftt-3">
+    <span class="res-v">−35%</span>
+    <span class="res-l">Response latency on vLLM</span>
+    <span class="bars" aria-hidden="true"><span class="bar bar-b" style="--w:100.0"></span><span class="bar bar-a" style="--w:65.0"></span></span>
+    <span class="res-n">Continuous batching and PagedAttention on an A10G, 24 GB. <a class="cite" href="#l-ftt-3" data-cite="ftt-3" title="Source line">ftt-3</a></span>
+  </li>
+<li class="res" id="l-r-search" data-kind="level" data-src="ftt-4">
+    <span class="res-v">&lt; 150 ms</span>
+    <span class="res-l">Semantic search latency, Qdrant HNSW <span class="res-sub">at 94% Top-10 hit rate</span></span>
+    
+    <span class="res-n">After tuning the HNSW index parameters. <a class="cite" href="#l-ftt-4" data-cite="ftt-4" title="Source line">ftt-4</a></span>
+  </li>
+<li class="res" id="l-r-xml" data-kind="speed" data-src="fcb-2">
+    <span class="res-v">5×</span>
+    <span class="res-l">Checks of large XML files</span>
+    <span class="bars" aria-hidden="true"><span class="bar bar-b" style="--w:20.0"></span><span class="bar bar-a" style="--w:100"></span></span>
+    <span class="res-n">Faster than the original solution, in Go. <a class="cite" href="#l-fcb-2" data-cite="fcb-2" title="Source line">fcb-2</a></span>
+  </li>
+<li class="res" id="l-r-tests" data-kind="level" data-src="fcb-4">
+    <span class="res-v">~80%</span>
+    <span class="res-l">Critical logic covered by tests</span>
+    
+    <span class="res-n">With CI/CD on GitHub Actions and Docker. <a class="cite" href="#l-fcb-4" data-cite="fcb-4" title="Source line">fcb-4</a></span>
+  </li></ul>
+  <h3 class="sub-h">Scale</h3>
+  <ul class="facts"><li class="fact"><span class="fact-v">48 GB</span> <span class="fact-l">one NVIDIA L40S runs Qwen3.6-27B (FP8), BGE-M3 and BGE-Reranker-v2-m3</span> <a class="cite" href="#l-dan-2" data-cite="dan-2">dan-2</a></li>
+<li class="fact"><span class="fact-v">4B</span> <span class="fact-l">quantized LLM behind the Intent Gate router</span> <a class="cite" href="#l-dan-3" data-cite="dan-3">dan-3</a></li>
+<li class="fact"><span class="fact-v">millions</span> <span class="fact-l">of entities in the BIM models fed to Neo4j</span> <a class="cite" href="#l-dan-4" data-cite="dan-4">dan-4</a></li>
+<li class="fact"><span class="fact-v">50,000+</span> <span class="fact-l">unstructured documents in semantic analysis</span> <a class="cite" href="#l-ftt-2" data-cite="ftt-2">ftt-2</a></li></ul>
+</section>
+<section class="sec" id="experience" data-sec="experience" aria-labelledby="h-experience">
+  <h2 id="h-experience">Experience</h2>
+  <article class="job" id="job-dan" data-job="dan">
+    <header class="job-h">
+      <h3><span class="job-org">DAN and PARTNERS</span> <span class="job-role">AI Engineer</span></h3>
+      <p class="job-meta"><time datetime="2025-11">Nov 2025 – Present</time> <span class="job-note">architecture &amp; engineering design</span></p>
+    </header>
+    <ul class="lines"><li class="ln" id="l-dan-1" data-id="dan-1"><span class="ln-t">Designed and deployed a production-grade multi-stage RAG pipeline on AWS that automates compliance checks against Kazakhstan building codes, with a context-quality gate and citation repair for code-clause references.</span> <a class="ln-id" href="#l-dan-1" aria-label="dan-1">dan-1</a></li><li class="ln" id="l-dan-2" data-id="dan-2"><span class="ln-t">Self-hosted the inference stack on one AWS EC2 g6e.4xlarge (NVIDIA L40S, 48 GB): Qwen3.6-27B (FP8) on vLLM, BGE-M3 and BGE-Reranker-v2-m3 on Hugging Face TEI, increasing token throughput and cutting hosting costs.</span> <a class="ln-id" href="#l-dan-2" aria-label="dan-2">dan-2</a></li><li class="ln" id="l-dan-3" data-id="dan-3"><span class="ln-t">Built a low-latency Intent Gate on a quantized 4B LLM that classifies user intent and routes traffic between local models and fallback cloud APIs to optimize resource allocation.</span> <a class="ln-id" href="#l-dan-3" aria-label="dan-3">dan-3</a></li><li class="ln" id="l-dan-4" data-id="dan-4"><span class="ln-t">Built a hybrid GraphRAG subsystem on Neo4j: a Node.js IFC-to-Fragments converter ingests BIM models with millions of entities; spatial relationships between elements become Cypher queries for automated audits.</span> <a class="ln-id" href="#l-dan-4" aria-label="dan-4">dan-4</a></li><li class="ln" id="l-dan-5" data-id="dan-5"><span class="ln-t">Introduced production observability: optimized Docker Compose deployment profiles and Prometheus / Grafana dashboards with a GPU exporter tracking VRAM utilization and inference latency.</span> <a class="ln-id" href="#l-dan-5" aria-label="dan-5">dan-5</a></li></ul>
+  </article>
+<article class="job" id="job-ftt" data-job="ftt">
+    <header class="job-h">
+      <h3><span class="job-org">FTT AI</span> <span class="job-role">AI Engineer</span></h3>
+      <p class="job-meta"><time datetime="2024-09">Sep 2024 – Sep 2025</time></p>
+    </header>
+    <ul class="lines"><li class="ln" id="l-ftt-1" data-id="ftt-1"><span class="ln-t">Fine-tuned a Qwen LLM with QLoRA (4-bit) on a domain-specific corporate dataset, cutting training VRAM by 60% to fit on a single GPU and improving answer accuracy in the target domain by 15%.</span> <a class="ln-id" href="#l-ftt-1" aria-label="ftt-1">ftt-1</a></li><li class="ln" id="l-ftt-2" data-id="ftt-2"><span class="ln-t">Designed a text-analytics platform on a multi-stage RAG pipeline (multilingual-e5-large embeddings → Qdrant HNSW search → bge-reranker-large cross-encoder) for semantic analysis of 50,000+ unstructured documents.</span> <a class="ln-id" href="#l-ftt-2" aria-label="ftt-2">ftt-2</a></li><li class="ln" id="l-ftt-3" data-id="ftt-3"><span class="ln-t">Deployed vLLM inference on AWS EC2 g5.2xlarge (NVIDIA A10G, 24 GB), reducing response latency by 35% through continuous batching and PagedAttention.</span> <a class="ln-id" href="#l-ftt-3" aria-label="ftt-3">ftt-3</a></li><li class="ln" id="l-ftt-4" data-id="ftt-4"><span class="ln-t">Tuned Qdrant HNSW index parameters: semantic search latency under 150 ms at a 94% Top-10 hit rate.</span> <a class="ln-id" href="#l-ftt-4" aria-label="ftt-4">ftt-4</a></li></ul>
+  </article>
+<article class="job" id="job-fcb" data-job="fcb">
+    <header class="job-h">
+      <h3><span class="job-org">First Credit Bureau</span> <span class="job-role">Software Engineer Intern</span></h3>
+      <p class="job-meta"><time datetime="2023-03">Mar 2023 – Jul 2023</time> <span class="job-note">financial services · Almaty, Kazakhstan</span></p>
+    </header>
+    <ul class="lines"><li class="ln" id="l-fcb-1" data-id="fcb-1"><span class="ln-t">Built a Go application for automated XML comparison and structural diff detection (REST API, CLI, OpenAPI).</span> <a class="ln-id" href="#l-fcb-1" aria-label="fcb-1">fcb-1</a></li><li class="ln" id="l-fcb-2" data-id="fcb-2"><span class="ln-t">Optimized the comparison algorithm, making checks of large XML files 5× faster than the original solution.</span> <a class="ln-id" href="#l-fcb-2" aria-label="fcb-2">fcb-2</a></li><li class="ln" id="l-fcb-3" data-id="fcb-3"><span class="ln-t">Implemented change notifications and PDF / Excel report generation with email delivery.</span> <a class="ln-id" href="#l-fcb-3" aria-label="fcb-3">fcb-3</a></li><li class="ln" id="l-fcb-4" data-id="fcb-4"><span class="ln-t">Set up CI/CD with GitHub Actions and Docker; covered critical logic with tests (~80%).</span> <a class="ln-id" href="#l-fcb-4" aria-label="fcb-4">fcb-4</a></li></ul>
+  </article>
+<article class="job" id="job-qush" data-job="qush">
+    <header class="job-h">
+      <h3><span class="job-org">QUSH</span> <span class="job-role">Software Engineer (Full-Stack)</span></h3>
+      <p class="job-meta"><time datetime="2022-04">Apr 2022 – Feb 2023</time> <span class="job-note">student startup</span></p>
+    </header>
+    <ul class="lines"><li class="ln" id="l-qush-1" data-id="qush-1"><span class="ln-t">Co-developed QUSH, a sports-venue booking MVP that reached the final of a student research competition.</span> <a class="ln-id" href="#l-qush-1" aria-label="qush-1">qush-1</a></li><li class="ln" id="l-qush-2" data-id="qush-2"><span class="ln-t">Built the FastAPI / PostgreSQL backend and React frontend: venue search, time slots, payments, bookings.</span> <a class="ln-id" href="#l-qush-2" aria-label="qush-2">qush-2</a></li><li class="ln" id="l-qush-3" data-id="qush-3"><span class="ln-t">Containerized the service with Docker; added an analytics module for venue occupancy and service performance.</span> <a class="ln-id" href="#l-qush-3" aria-label="qush-3">qush-3</a></li></ul>
+  </article>
+</section>
+<section class="sec" id="skills" data-sec="skills" aria-labelledby="h-skills">
+  <h2 id="h-skills">Skills and languages</h2>
+  <dl class="skills"><div class="skill" id="l-sk-llm" data-id="sk-llm"><dt>LLM &amp; NLP</dt><dd><span class="ln-t">RAG, GraphRAG, vLLM, Hugging Face TEI, QLoRA fine-tuning, FP8 / 4-bit quantization, embeddings and rerankers (BGE-M3, BGE-Reranker, multilingual-e5), intent routing</span> <a class="ln-id" href="#l-sk-llm">sk-llm</a></dd></div><div class="skill" id="l-sk-data" data-id="sk-data"><dt>Search &amp; Data</dt><dd><span class="ln-t">Qdrant (HNSW), Neo4j (Cypher), PostgreSQL, MongoDB, IFC / BIM data</span> <a class="ln-id" href="#l-sk-data">sk-data</a></dd></div><div class="skill" id="l-sk-dev" data-id="sk-dev"><dt>Development</dt><dd><span class="ln-t">Python, Go, JavaScript, Node.js, FastAPI, REST API, OpenAPI, RabbitMQ, React, Git</span> <a class="ln-id" href="#l-sk-dev">sk-dev</a></dd></div><div class="skill" id="l-sk-infra" data-id="sk-infra"><dt>Infrastructure</dt><dd><span class="ln-t">AWS EC2 GPU (L40S, A10G), Docker, Docker Compose, Nginx, GitHub Actions, Prometheus, Grafana</span> <a class="ln-id" href="#l-sk-infra">sk-infra</a></dd></div><div class="skill" id="l-sk-lang" data-id="sk-lang"><dt>Languages</dt><dd><span class="ln-t">Kazakh (native), Russian (C1), English (B2)</span> <a class="ln-id" href="#l-sk-lang">sk-lang</a></dd></div></dl>
+</section>
+<section class="sec" id="education" data-sec="education" aria-labelledby="h-education">
+  <h2 id="h-education">Education</h2>
+  <article class="job" data-job="edu">
+    <header class="job-h"><h3><span class="job-org">Astana IT University</span></h3><p class="job-meta"><time datetime="2025">2025</time> <span class="job-note">Astana, Kazakhstan</span></p></header>
+    <ul class="lines"><li class="ln" id="l-edu-1" data-id="edu-1"><span class="ln-t">Bachelor&#39;s degree in Information Technology, Software Engineering. GPA: 3.33 / 4.0</span> <a class="ln-id" href="#l-edu-1" aria-label="edu-1">edu-1</a></li><li class="ln" id="l-edu-2" data-id="edu-2"><span class="ln-t">Minor in FinTech Development; Military Department: reserve officer, Geographic Information Systems</span> <a class="ln-id" href="#l-edu-2" aria-label="edu-2">edu-2</a></li><li class="ln" id="l-edu-3" data-id="edu-3"><span class="ln-t">Courses: Golang Developer Bootcamp, Alem School (2025); Decentrathon 2.0 hackathon, Blockchain &amp; AI (2024)</span> <a class="ln-id" href="#l-edu-3" aria-label="edu-3">edu-3</a></li></ul>
+  </article>
+</section>
+<section class="sec" id="contact" data-sec="contact" aria-labelledby="h-contact">
+  <h2 id="h-contact">Contact</h2>
+  <dl class="kv contact" id="l-contact" data-id="contact">
+    <div><dt>Email</dt><dd><a href="mailto:kairkhanovabylai@gmail.com">kairkhanovabylai@gmail.com</a></dd></div>
+    <div><dt>Phone</dt><dd><a href="tel:+77757064732">+7 775 706 4732</a></dd></div>
+    <div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/abylai-kairkhanov-b8b59929a" rel="noopener" target="_blank">linkedin.com/in/abylai-kairkhanov-b8b59929a</a></dd></div>
+    <div><dt>GitHub</dt><dd><a href="https://github.com/kairsky" rel="noopener" target="_blank">github.com/kairsky</a></dd></div>
+    <div><dt>CV as PDF</dt><dd><a href="cv/Abylaikhan_Kairkhanov_CV_EN.pdf" target="_blank" rel="noopener">English</a> · <a href="cv/Kairkhanov_Abylaikhan_CV_RU.pdf" target="_blank" rel="noopener">Russian</a></dd></div>
+  </dl>
+</section>
+<!-- cv:end -->
+        </div>
+      </div>
+    </main>
+
+    <footer class="foot">
+      <p data-i18n="ui.footer">Plain HTML, CSS and JavaScript. Every answer on this page is checked against the CV.</p>
+      <p><a href="mailto:kairkhanovabylai@gmail.com">kairkhanovabylai@gmail.com</a> · <a href="https://github.com/kairsky" target="_blank" rel="noopener">github.com/kairsky</a> · <a href="https://www.linkedin.com/in/abylai-kairkhanov-b8b59929a" target="_blank" rel="noopener">LinkedIn</a></p>
+    </footer>
+  </div>
+
+  <button type="button" class="btn back-b" data-back hidden><span aria-hidden="true">↑</span> <span data-i18n="ui.back">Back to the drawing</span></button>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

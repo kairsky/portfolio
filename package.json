@@ -1,0 +1,18 @@
+{
+  "name": "abylai-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Interactive CV of Abylaikhan Kairkhanov, AI Engineer. Static site plus one Vercel function for AI answers.",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env scripts/serve.mjs",
+    "check": "node scripts/check.mjs",
+    "build:static": "node scripts/build-static.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0"
+  }
+}
