@@ -65,14 +65,6 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 .hud__id { display: flex; flex-direction: column; min-width: 0; margin-right: auto; line-height: 1.1; }
 .hud__name { font-size: clamp(22px, 2.5vw, 32px); font-weight: 900; letter-spacing: -.02em; }
 .hud__role { margin-top: 3px; color: var(--mute); font-size: clamp(14px, 1.3vw, 17px); font-weight: 700; }
-.lang { display: inline-flex; flex: none; padding: 3px; border-radius: 999px; background: var(--panel); }
-.lang button {
-  min-width: 40px; min-height: 36px; padding: 0 10px; border-radius: 999px;
-  color: var(--mute); font-size: 14px; font-weight: 800;
-  transition: background-color .14s ease, color .14s ease;
-}
-.lang button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-@media (hover: hover) and (pointer: fine) { .lang button[aria-pressed="false"]:hover { color: var(--ink); } }
 .hud__pdf {
   flex: none; color: var(--ink); font-weight: 800; white-space: nowrap;
   text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: var(--rule);
@@ -333,7 +325,6 @@ html.js .term__static { display: none; }
   .hud { gap: 8px; padding-top: 10px; padding-bottom: 8px; }
   .hud__name { font-size: 21px; }
   .hud__role-more, .hud__pdf { display: none; }
-  .lang button { min-width: 34px; min-height: 36px; padding: 0 7px; font-size: 13px; }
   .hud .btn { min-height: 42px; padding: 0 14px; font-size: 14px; }
   .hud__mail-long { display: none; }
   .hud__mail-short { display: inline; }

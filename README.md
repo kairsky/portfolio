@@ -1,5 +1,5 @@
 # Abylaikhan Kairkhanov, interactive CV
-Live: https://portfolio-amber-beta-16.vercel.app
+Live: https://abylaikhan-ai.vercel.app
 
 An AI engineer's CV as a small playfield. Seven cards along the top hold the CV sections. Below them lives a hand-drawn engineer in a red hard hat; under him is a dark terminal that prints the CV.
 
@@ -23,7 +23,7 @@ The AI speaks in the first person, as the engineer on the page, and says it is a
 
 ## Commands
 
-`whoami` `results` `experience` `projects` `skills` `education` `contact` print the sections. Also: `help`, `ls`, `check`, `cv` (PDFs), `email`, `linkedin`, `github`, `talk`, `snow`, `lang ru` / `lang en`, `source <id>`, `clear`, and `hire` (try `sudo hire`). Anything else is a question.
+`whoami` `results` `experience` `projects` `skills` `education` `contact` print the sections. Also: `help`, `ls`, `check`, `cv` (the PDF), `email`, `linkedin`, `github`, `talk`, `snow`, `source <id>`, `clear`, and `hire` (try `sudo hire`). Anything else is a question.
 
 Keyboard: `/` focuses the prompt, ↑ and ↓ walk through earlier commands, Tab completes a command, Esc stops an answer and closes the speech bubble.
 
@@ -57,14 +57,14 @@ The rate limit lives in the function's memory, so treat it as a brake rather tha
 
 ## Edit the CV
 
-All facts live in [`public/data/cv.js`](public/data/cv.js), in English and Russian: the CV lines, the measured results, the scale facts and the projects (each project names the CV lines it comes from). Interface text and the engineer's lines live in [`public/js/i18n.js`](public/js/i18n.js). After editing:
+All facts live in [`public/data/cv.js`](public/data/cv.js), in English: the CV lines, the measured results, the scale facts and the projects (each project names the CV lines it comes from). Interface text and the engineer's lines live in [`public/js/i18n.js`](public/js/i18n.js). After editing:
 
 ```bash
-npm run check          # unique ids, both languages, every number in Results and Projects appears in its source line
+npm run check          # unique ids, every number in Results and Projects appears in its source line, no Cyrillic, no phone number
 npm run build:static   # bakes the English CV and the card icons into index.html, for search engines and visitors without JavaScript
 ```
 
-The PDFs are in `public/cv/`.
+The PDF is in `public/cv/`.
 
 ## Files
 
@@ -73,7 +73,7 @@ api/chat.js            Claude API answers with citations (Vercel function)
 public/index.html      the page; the CV between cv:start and cv:end is generated
 public/css/site.css    page, cards, stage, speech bubble, terminal
 public/data/cv.js      every fact on the site, with line ids
-public/js/app.js       page glue: cards, language, the engineer, the terminal
+public/js/app.js       page glue: cards, the engineer, the terminal
 public/js/mascot.js    the engineer in the hard hat: drawing, moods, running, firing, snow
 public/js/console.js   commands, questions, answer trace, citations, job-post check
 public/js/render.js    CV sections as terminal output, shared by the browser and build-static

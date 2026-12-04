@@ -1,24 +1,15 @@
 // In-browser retrieval over the CV: the offline fallback for the console and the
-// citation checker for model answers. Plain BM25 over bilingual lines, a score
+// citation checker for model answers. Plain BM25 over the CV lines, a score
 // gate for weak context, and citation repair for ids that do not exist.
 // Everything here runs locally; nothing is sent anywhere.
 
 const STOP = new Set((
   'a an the and or of in on at to for from by with about is are was were be been it its this that these those ' +
   'what which who whom how why when where do does did can could should would will has have had his him he i you your me my we our ' +
-  'tell show give list any some there their them they as into than then so if not no yes please also just more most very ' +
-  'и в во на с со к ко о об обо от до по за из у а но или ли же бы то это этот эта эти тот та те как какой какая какие ' +
-  'что кто где когда почему зачем есть был была были быть ли не нет да его ему он она они вы ты мне мой моя ваш ваши ' +
-  'расскажи расскажите покажи покажите скажи скажите пожалуйста про у него чем какие-то'
+  'tell show give list any some there their them they as into than then so if not no yes please also just more most very'
 ).split(/\s+/));
 
-const RU_END = /(иями|ями|ами|ией|иям|ием|иях|ого|его|ому|ему|ыми|ими|ах|ях|ам|ям|ой|ей|ий|ый|ая|яя|ое|ее|ые|ие|ую|юю|ом|ем|ов|ев|ия|ья|ие|ье|ть|ться|ся|сь|ет|ит|ут|ют|ат|ят|ла|ло|ли|ал|ил|ы|и|а|я|о|е|у|ю|ь)$/;
-
 function stem(t) {
-  if (/[а-я]/.test(t)) {
-    if (t.length > 4) t = t.replace(RU_END, '');
-    return t.length > 7 ? t.slice(0, 7) : t;
-  }
   if (t.length > 4) {
     if (t.endsWith('ies')) t = t.slice(0, -3) + 'y';
     else if (t.endsWith('ing')) t = t.slice(0, -3);
@@ -32,66 +23,49 @@ function stem(t) {
 export function tokens(text) {
   return String(text || '')
     .toLowerCase()
-    .replace(/ё/g, 'е')
-    .split(/[^a-z0-9а-яәғқңөұүһі%×]+/i)
+    .split(/[^a-z0-9%×]+/i)
     .filter((t) => t && !STOP.has(t) && (t.length > 1 || /\d/.test(t)))
     .map(stem);
 }
 
 // Words visitors use that the CV spells differently. Keys and values are stems.
 const ALIAS = {
-  gpu: ['l40s', 'a10g', 'nvidia', 'vram', 'vllm', 'inferenc', 'cuda'], видеокарт: ['gpu', 'l40s', 'a10g', 'nvidia', 'vllm', 'инференс'],
+  gpu: ['l40s', 'a10g', 'nvidia', 'vram', 'vllm', 'inferenc', 'cuda'],
   host: ['self', 'vllm', 'tei', 'inferenc'], run: ['vllm', 'tei', 'inferenc', 'self'],
-  graph: ['graphrag', 'neo4j', 'cypher'], граф: ['graphrag', 'neo4j', 'cypher'],
-  vector: ['qdrant', 'hnsw', 'embedding'], вектор: ['qdrant', 'hnsw', 'эмбеддинг'],
-  search: ['qdrant', 'hnsw', 'retriev'], поиск: ['qdrant', 'hnsw'],
-  finetun: ['qlora', 'fine', 'tuned'], fine: ['qlora'], дообуч: ['qlora'], обучен: ['qlora', 'train'],
-  train: ['qlora'], inferenc: ['vllm', 'tei', 'инференс'], инференс: ['vllm', 'tei'],
+  graph: ['graphrag', 'neo4j', 'cypher'], vector: ['qdrant', 'hnsw', 'embedding'], search: ['qdrant', 'hnsw', 'retriev'],
+  finetun: ['qlora', 'fine', 'tuned'], fine: ['qlora'], train: ['qlora'], inferenc: ['vllm', 'tei'],
   serv: ['vllm', 'tei', 'inferenc'], deploy: ['vllm', 'docker', 'aws'],
-  monitor: ['prometheus', 'grafana', 'observab'], мониторинг: ['prometheus', 'grafana', 'observab'],
-  observab: ['prometheus', 'grafana'], devop: ['docker', 'compose', 'nginx', 'github', 'ci'],
-  cloud: ['aws', 'ec2'], облак: ['aws', 'ec2'], golang: ['go'], го: ['go'],
-  bim: ['ifc', 'fragment', 'neo4j'], ifc: ['bim', 'fragment'], строител: ['building', 'code', 'норм'],
-  norm: ['building', 'code', 'compliance'], норм: ['building', 'compliance', 'строител'],
-  complianc: ['норм', 'соответств'], rag: ['retriev', 'rerank', 'graphrag'],
-  quantiz: ['fp8', 'bit', 'qlora'], квантован: ['fp8', 'bit'], router: ['intent', 'gate', 'rout'],
-  роутер: ['intent', 'gate'], маршрутизац: ['intent', 'gate'],
-  contact: ['email', 'phone', 'linkedin', 'github'], контакт: ['email', 'телефон', 'linkedin'],
-  почт: ['email'], mail: ['email'], телефон: ['phone'], связ: ['email', 'телефон'],
-  educat: ['university', 'gpa', 'bachelor', 'degree'], образован: ['university', 'gpa', 'бакалавр'],
-  университет: ['university', 'gpa'], вуз: ['university', 'бакалавр', 'gpa'], учил: ['university', 'gpa'],
-  degre: ['bachelor', 'university'], languag: ['kazakh', 'russian', 'english'], язык: ['казахск', 'русск', 'английск'],
-  english: ['b2'], английск: ['b2'], test: ['coverage', 'тест'], тест: ['coverage', 'test'],
-  speed: ['faster', 'latency'], latenc: ['ms', 'faster'], задержк: ['latency', 'мс'], fast: ['faster', 'latency'],
+  monitor: ['prometheus', 'grafana', 'observab'], observab: ['prometheus', 'grafana'],
+  devop: ['docker', 'compose', 'nginx', 'github', 'ci'], cloud: ['aws', 'ec2'], golang: ['go'],
+  bim: ['ifc', 'fragment', 'neo4j'], ifc: ['bim', 'fragment'],
+  norm: ['building', 'code', 'compliance'], complianc: ['building', 'code'], rag: ['retriev', 'rerank', 'graphrag'],
+  quantiz: ['fp8', 'bit', 'qlora'], router: ['intent', 'gate', 'rout'],
+  contact: ['email', 'linkedin', 'github'], mail: ['email'], phone: ['email'],
+  based: ['astana', 'kazakhstan'], locat: ['astana', 'kazakhstan'], live: ['astana', 'kazakhstan'], citi: ['astana'],
+  educat: ['university', 'gpa', 'bachelor', 'degree'], degre: ['bachelor', 'university'],
+  languag: ['kazakh', 'russian', 'english'], english: ['b2'], test: ['coverage'],
+  speed: ['faster', 'latency'], latenc: ['ms', 'faster'], fast: ['faster', 'latency'],
   startup: ['qush', 'mvp'], study: ['university', 'bachelor', 'degree', 'gpa'], studi: ['university', 'bachelor', 'gpa'],
   graduat: ['university', 'bachelor', '2025'], school: ['university', 'alem'], colleg: ['university'],
-  current: ['present', 'currently'], now: ['present', 'currently'], сейчас: ['настоящ', 'сейчас'], текущ: ['настоящ'],
-  bank: ['financ', 'credit', 'bureau'], банк: ['финансов', 'кредит', 'бюро'], financ: ['credit', 'bureau', 'fintech'],
-  improv: ['reduc', 'faster', 'cut'], улучш: ['ускор', 'задержк', 'точност'], year: ['2', '3'], лет: ['год'],
-  frontend: ['react'], фронтенд: ['react'], backend: ['fastapi', 'postgresql'], бэкенд: ['fastapi', 'postgresql'],
-  databas: ['postgresql', 'mongodb', 'qdrant', 'neo4j'], баз: ['postgresql', 'mongodb', 'qdrant', 'neo4j'], стартап: ['qush', 'mvp'], fintech: ['minor'], military: ['reserve', 'officer'],
-  армия: ['офицер', 'запас'], гис: ['geographic', 'геоинформац'], gis: ['geographic', 'геоинформац'],
+  current: ['present', 'currently'], now: ['present', 'currently'],
+  bank: ['financ', 'credit', 'bureau'], financ: ['credit', 'bureau', 'fintech'],
+  improv: ['reduc', 'faster', 'cut'], year: ['2', '3'],
+  frontend: ['react'], backend: ['fastapi', 'postgresql'], databas: ['postgresql', 'mongodb', 'qdrant', 'neo4j'],
+  fintech: ['minor'], military: ['reserve', 'officer'], gis: ['geographic'],
 };
 
 const SECTION_HINT = [
-  [/years of experience|how many years|сколько лет|лет опыта/, 'summary'],
-  [/experien|work|job|employ|career|опыт|работ|карьер|компани/, 'experience'],
-  [/educat|universit|degree|study|gpa|образован|университет|вуз|учеб|учил|диплом/, 'education'],
-  [/skill|stack|tech|tool|навык|стек|технолог|инструмент|умеет/, 'skills'],
-  [/contact|email|mail|phone|reach|hire|контакт|почт|телефон|связ|написать|нанять/, 'contact'],
-  [/who|about|summary|yourself|years of|кто|о себе|профил|кратко|сколько лет|лет опыта/, 'summary'],
+  [/years of experience|how many years/, 'summary'],
+  [/experien|work|job|employ|career/, 'experience'],
+  [/educat|universit|degree|study|gpa/, 'education'],
+  [/skill|stack|tech|tool/, 'skills'],
+  [/contact|email|mail|phone|reach|hire|based|locat|where .*live/, 'contact'],
+  [/who|about|summary|yourself|years of/, 'summary'],
 ];
-
-export function detectLang(text) {
-  const s = String(text || '');
-  const cyr = (s.match(/[а-яёәғқңөұүһі]/gi) || []).length;
-  const lat = (s.match(/[a-z]/gi) || []).length;
-  return cyr > lat ? 'ru' : 'en';
-}
 
 export function createIndex(lines) {
   const docs = lines.map((l) => {
-    const terms = tokens([l.en, l.ru, l.ctx && l.ctx.en, l.ctx && l.ctx.ru].join(' '));
+    const terms = tokens([l.en, l.ctx && l.ctx.en].join(' '));
     const tf = new Map();
     for (const t of terms) tf.set(t, (tf.get(t) || 0) + 1);
     return { line: l, tf, len: terms.length };
@@ -114,7 +88,7 @@ function expand(qTerms) {
   return out;
 }
 
-// BM25 with prefix matching (so "латенси"/"latency" style partial stems still meet).
+// BM25 with prefix matching, so partial stems ("latenc", "latency") still meet.
 export function search(index, query, k = 5) {
   const qTerms = tokens(query);
   const weights = expand(qTerms);
@@ -151,11 +125,9 @@ export function answerOffline(index, query, lang) {
   const ms = Math.max(1, Math.round(performance.now() - t0));
   let parts;
   if (!pass) {
-    parts = [{ text: lang === 'ru'
-      ? 'В моём резюме нет ответа на этот вопрос. Лучше спросите меня напрямую:'
-      : 'My CV does not cover this. Best to ask me directly:' }, { cite: 'contact' }];
+    parts = [{ text: 'My CV does not cover this. Best to ask me directly:' }, { cite: 'contact' }];
   } else {
-    parts = [{ text: lang === 'ru' ? 'Из моего резюме:' : 'From my CV:' }];
+    parts = [{ text: 'From my CV:' }];
     for (const h of keep) parts.push({ bullet: h.line[lang], cite: h.id });
   }
   return {
@@ -203,7 +175,7 @@ export function splitCited(text) {
 // Vacancy check: each requirement line of a job post is matched against the CV.
 export function checkVacancy(index, jdText) {
   const reqs = String(jdText || '')
-    .split(/\n|;|•|·|(?<=[.!?])\s+(?=[A-ZА-Я])/)
+    .split(/\n|;|•|·|(?<=[.!?])\s+(?=[A-Z])/)
     .map((s) => s.replace(/^[\s\-–—*]+/, '').replace(/^\d{1,2}[.)]\s+/, '').trim())
     .filter((s) => s.length > 3 && !/:$/.test(s) && tokens(s).length > 0)
     .slice(0, 24);

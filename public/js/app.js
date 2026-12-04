@@ -1,5 +1,5 @@
-// Page glue: language, the section cards, the terminal, the engineer on the stage, the snow.
-import { STR, initialLang, saveLang } from './i18n.js';
+// Page glue: the section cards, the terminal, the engineer on the stage, the snow.
+import { STR } from './i18n.js';
 import { CV } from '../data/cv.js';
 import { SECTIONS, CMD } from './render.js';
 import { createConsole } from './console.js';
@@ -18,7 +18,7 @@ const [pixel, dither, drawn] = await Promise.all([
   import('./mascot.js').catch((e) => { console.warn('mascot.js', e); return null; }),
 ]);
 
-let lang = initialLang();
+const lang = 'en'; // the site is in English; text stays keyed by language
 let source = 'checking';
 const S = () => STR[lang];
 const t = (key) => key.split('.').reduce((o, k) => (o == null ? undefined : o[k]), STR[lang]);
@@ -110,7 +110,6 @@ const SNOW_KEY = 'ak-snow';
 const con = createConsole({
   root: $('#term'),
   getLang: () => lang,
-  setLang: (l) => setLang(l),
   onEvent,
   decorate,
   banner: pixel ? (lines) => pixel.bannerSVG(lines) : null,
@@ -201,7 +200,7 @@ function onEvent(type, info) {
   }
 }
 
-// ---------- language ----------
+// ---------- text and answer source ----------
 function setSource(s) {
   source = s;
   const el = $('[data-src]');
@@ -218,20 +217,7 @@ function applyText() {
     const v = t(el.dataset.i18nAria);
     if (typeof v === 'string') el.setAttribute('aria-label', v);
   }
-  for (const b of $$('[data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
-  const pdf = $('[data-pdf]');
-  if (pdf) pdf.href = CV.contact.pdf[lang];
   setSource(source);
-}
-function setLang(l) {
-  if (l !== 'en' && l !== 'ru') return;
-  lang = l;
-  saveLang(l);
-  applyText();
-  con.relabel();
-}
-for (const b of $$('[data-lang]')) {
-  b.addEventListener('click', () => { if (b.dataset.lang !== lang) con.exec('lang ' + b.dataset.lang); });
 }
 
 // ---------- keyboard ----------
@@ -247,7 +233,6 @@ document.addEventListener('keydown', (e) => {
 
 // ---------- start ----------
 applyText();
-if (lang !== 'en') con.relabel();
 try { if (mascot && localStorage.getItem(SNOW_KEY) === 'off') mascot.snow(false); } catch {}
 con.welcome();
 setSource('checking');

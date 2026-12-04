@@ -8,13 +8,13 @@ import { CV } from '../data/cv.js';
 import { renderSection, SECTIONS, CMD, FILE, PS1 } from './render.js';
 
 const ALIASES = {
-  summary: ['whoami', 'summary', 'about', 'me', 'кто', 'профиль', 'о себе', 'обо мне'],
-  results: ['results', 'result', 'metrics', 'numbers', 'результаты', 'цифры'],
-  experience: ['experience', 'exp', 'work', 'jobs', 'опыт', 'работа'],
-  projects: ['projects', 'project', 'proj', 'portfolio', 'проекты'],
-  skills: ['skills', 'skill', 'stack', 'навыки', 'стек'],
-  education: ['education', 'edu', 'study', 'образование', 'учёба', 'учеба'],
-  contact: ['contact', 'contacts', 'контакты', 'связь'],
+  summary: ['whoami', 'summary', 'about', 'me'],
+  results: ['results', 'result', 'metrics', 'numbers'],
+  experience: ['experience', 'exp', 'work', 'jobs'],
+  projects: ['projects', 'project', 'proj', 'portfolio'],
+  skills: ['skills', 'skill', 'stack'],
+  education: ['education', 'edu', 'study'],
+  contact: ['contact', 'contacts'],
 };
 const SPIN = '⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏';
 const GLYPH = { done: '✓', run: '›', fail: '✗', skip: '–' };
@@ -23,7 +23,7 @@ const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
 // elements that print one after another, 45 ms apart, like lines arriving in a terminal
 const STAGGER = ':scope > :not(.cmdline), .jobs > .job, .job__roles > *, .job__roles li, .kv > div, .ab__row, .tips > li, .helpgrid > *';
 
-export function createConsole({ root, getLang, setLang, onEvent = () => {}, decorate = () => false, banner = null, actions = {}, reduced = false }) {
+export function createConsole({ root, getLang, onEvent = () => {}, decorate = () => false, banner = null, actions = {}, reduced = false }) {
   const scroller = root.querySelector('[data-con-scroll]');
   const log = root.querySelector('[data-con-log]');
   const form = root.querySelector('[data-con-form]');
@@ -38,21 +38,18 @@ export function createConsole({ root, getLang, setLang, onEvent = () => {}, deco
 
   const reg = (names, fn) => names.forEach((n) => cmds.set(n, fn));
   for (const [sec, names] of Object.entries(ALIASES)) reg(names, (raw, arg, o) => section(sec, raw, o));
-  reg(['help', 'h', '?', 'commands', 'man', 'помощь', 'команды'], (raw) => help(raw));
+  reg(['help', 'h', '?', 'commands', 'man'], (raw) => help(raw));
   reg(['ls', 'dir', 'll'], (raw) => ls(raw));
-  reg(['clear', 'cls', 'reset', 'очистить'], () => { log.replaceChildren(); });
-  reg(['cv', 'pdf', 'resume', 'резюме'], (raw) => pdf(raw));
-  reg(['check', 'vacancy', 'job', 'jd', 'вакансия', 'сверить'], (raw) => vacancy(raw));
-  reg(['hire', 'нанять'], (raw) => hire(raw));
-  reg(['email', 'mail', 'почта', 'написать'], (raw, arg, o) => email(raw, o));
+  reg(['clear', 'cls', 'reset'], () => { log.replaceChildren(); });
+  reg(['cv', 'pdf', 'resume'], (raw) => pdf(raw));
+  reg(['check', 'vacancy', 'job', 'jd'], (raw) => vacancy(raw));
+  reg(['hire'], (raw) => hire(raw));
+  reg(['email', 'mail'], (raw, arg, o) => email(raw, o));
   reg(['linkedin'], (raw, arg, o) => openLink(raw, 'https://www.' + CV.contact.linkedin, CV.contact.linkedin, o));
   reg(['github', 'gh'], (raw, arg, o) => openLink(raw, 'https://' + CV.contact.github, CV.contact.github, o));
-  reg(['snow', 'снег'], (raw) => snow(raw));
-  reg(['talk', 'chat', 'поговорить', 'говорить'], (raw) => talk(raw));
+  reg(['snow'], (raw) => snow(raw));
+  reg(['talk', 'chat'], (raw) => talk(raw));
   reg(['ifc'], (raw) => ifc(raw));
-  reg(['lang', 'язык'], (raw, arg) => language(raw, arg));
-  reg(['en', 'eng', 'english'], (raw) => language(raw, 'en'));
-  reg(['ru', 'rus', 'рус', 'русский'], (raw) => language(raw, 'ru'));
   reg(['source', 'src', 'grep'], (raw, arg) => source(raw, arg));
 
   // ---------- printing ----------
@@ -186,7 +183,7 @@ export function createConsole({ root, getLang, setLang, onEvent = () => {}, deco
       b.dataset.run = CMD[s];
       p.append(b);
     }
-    p.append(link('cv-en.pdf', CV.contact.pdf.en), link('cv-ru.pdf', CV.contact.pdf.ru));
+    p.append(link('cv.pdf', CV.contact.pdf.en));
     art.append(p);
     show(art);
   }
@@ -194,7 +191,7 @@ export function createConsole({ root, getLang, setLang, onEvent = () => {}, deco
   function pdf(raw) {
     const art = block(raw);
     const p = el('p', '', S().pdfLine + ' ');
-    p.append(link(S().pdfEn, CV.contact.pdf.en), ' · ', link(S().pdfRu, CV.contact.pdf.ru));
+    p.append(link(S().pdfName, CV.contact.pdf.en));
     art.append(p);
     onEvent('pdf', {});
     show(art);
@@ -261,18 +258,6 @@ export function createConsole({ root, getLang, setLang, onEvent = () => {}, deco
     const p = el('p', '', S().ifc + ' ');
     p.append(citeChip('dan-4'));
     art.append(p);
-    show(art);
-  }
-
-  function language(raw, arg) {
-    const art = block(raw);
-    const want = String(arg || '').toLowerCase();
-    const lang = /^(ru|рус|russian|русский)/.test(want) ? 'ru' : /^(en|eng|english|англ)/.test(want) ? 'en' : null;
-    if (!lang) art.append(el('p', 'dim', S().unknownLang));
-    else {
-      setLang(lang);
-      art.append(el('p', 'dim', S().langSet));
-    }
     show(art);
   }
 
@@ -373,8 +358,7 @@ export function createConsole({ root, getLang, setLang, onEvent = () => {}, deco
         },
         onStage: (name, info) => {
           onEvent('stage', { name, info });
-          if (name === 'route') stage('route', d.lang(info.lang));
-          else if (name === 'context') stage('context', d.context(info.lines));
+          if (name === 'context') stage('context', d.context(info.lines));
           else if (name === 'generate') stage('generate', d.via[info.via], 'run');
           else if (name === 'cite') { stage('generate', stages.get('generate')?.lastChild.textContent || '', 'done'); stage('cite', d.cite(info.ok, info.repairs.filter((r) => r.to).length)); }
           else if (name === 'fallback') { if (stages.has('generate')) stage('generate', d.fallback, 'skip'); if (stages.has('context')) stage('context', stages.get('context').lastChild.textContent, 'skip'); }
@@ -459,7 +443,7 @@ export function createConsole({ root, getLang, setLang, onEvent = () => {}, deco
     const [head, ...rest] = low.split(' ');
     const arg = rest.join(' ');
     let fn = cmds.get(low);
-    if (!fn && ['lang', 'язык', 'source', 'src', 'grep'].includes(head)) fn = cmds.get(head);
+    if (!fn && ['source', 'src', 'grep'].includes(head)) fn = cmds.get(head);
     if (!fn && !rest.length) fn = cmds.get(head);
     if (fn) return fn(raw, arg, o);
     question(raw, o); // not awaited: a slow answer must not hold up the commands queued after it

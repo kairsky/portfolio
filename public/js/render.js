@@ -12,38 +12,35 @@ export const CMD = { summary: 'whoami', results: 'results', experience: 'experie
 export const FILE = Object.fromEntries(SECTIONS.map((s) => [s, CMD[s] + '.md']));
 
 export const HEAD = {
-  summary: { en: 'Abylaikhan Kairkhanov, AI engineer', ru: 'Абылайхан Каирханов, AI-инженер' },
-  results: { en: 'Measured results, before and after', ru: 'Результаты в цифрах: до и после' },
-  experience: { en: 'Experience since 2022', ru: 'Опыт работы с 2022 года' },
-  projects: { en: 'Six systems I built', ru: 'Шесть систем, которые я построил' },
-  skills: { en: 'Skills by area', ru: 'Навыки по областям' },
-  education: { en: 'Education and courses', ru: 'Образование и курсы' },
-  contact: { en: 'Contact: email works best', ru: 'Контакты: лучше всего почта' },
+  summary: { en: 'Abylaikhan Kairkhanov, AI engineer' },
+  results: { en: 'Measured results, before and after' },
+  experience: { en: 'Experience since 2022' },
+  projects: { en: 'Six systems I built' },
+  skills: { en: 'Skills by area' },
+  education: { en: 'Education and courses' },
+  contact: { en: 'Contact: email works best' },
 };
 
 const L = {
-  now: { en: 'now', ru: 'сейчас' },
-  based: { en: 'based', ru: 'где' },
-  focus: { en: 'focus', ru: 'фокус' },
-  speaks: { en: 'speaks', ru: 'языки' },
-  before: { en: 'before', ru: 'до' },
-  original: { en: 'original', ru: 'исходно' },
-  baseline: { en: 'baseline', ru: 'исходно' },
-  scale: { en: 'Scale of the systems', ru: 'Масштаб систем' },
-  email: { en: 'email', ru: 'почта' },
-  phone: { en: 'phone', ru: 'телефон' },
-  cv: { en: 'cv, pdf', ru: 'резюме, pdf' },
-  location: { en: 'location', ru: 'город' },
-  pdfEn: { en: 'English', ru: 'на английском' },
-  pdfRu: { en: 'Russian', ru: 'на русском' },
-  emailBtn: { en: 'Email Abylaikhan', ru: 'Написать Абылайхану' },
-  also: { en: 'also', ru: 'также' },
-  courses: { en: 'courses', ru: 'курсы' },
-  focusText: { en: 'RAG and GraphRAG pipelines, self-hosted LLM inference, vector and graph search', ru: 'RAG- и GraphRAG-пайплайны, self-hosted инференс LLM, векторный и графовый поиск' },
+  now: { en: 'now' },
+  based: { en: 'based' },
+  focus: { en: 'focus' },
+  speaks: { en: 'speaks' },
+  before: { en: 'before' },
+  original: { en: 'original' },
+  baseline: { en: 'baseline' },
+  scale: { en: 'Scale of the systems' },
+  email: { en: 'email' },
+  cv: { en: 'cv' },
+  location: { en: 'location' },
+  emailBtn: { en: 'Email Abylaikhan' },
+  also: { en: 'also' },
+  courses: { en: 'courses' },
+  focusText: { en: 'RAG and GraphRAG pipelines, self-hosted LLM inference, vector and graph search' },
 };
 
 // Numbers with a unit (60%, 5×, 48 GB, 150 ms, 50,000+) are printed bold, as in a log.
-const NUM = /(?<![\p{L}\d.\-])(?:[−+~]|<\s?)?(?:\d{1,3}(?:[,  ]\d{3})+|\d+(?:\.\d+)?)\s?(?:%|×|\+|GB|ГБ|ms|мс)(?![\p{L}\d])/gu;
+const NUM = /(?<![\p{L}\d.\-])(?:[−+~]|<\s?)?(?:\d{1,3}(?:[,  ]\d{3})+|\d+(?:\.\d+)?)\s?(?:%|×|\+|GB|ms)(?![\p{L}\d])/gu;
 export function hl(text) {
   const s = String(text ?? '');
   let out = '';
@@ -104,7 +101,7 @@ function results(lang, o) {
 <p class="dim">${esc(r.note[lang])} ${cite(r.src)}</p>
 </figure>`;
   }).join('\n');
-  const facts = FACTS.map((f) => `<div><dt>${esc(lang === 'ru' && f.valueRu ? f.valueRu : pick(f.value, lang))}</dt><dd>${esc(f.label[lang])} ${cite(f.src)}</dd></div>`).join('');
+  const facts = FACTS.map((f) => `<div><dt>${esc(pick(f.value, lang))}</dt><dd>${esc(f.label[lang])} ${cite(f.src)}</dd></div>`).join('');
   return `<h2>${esc(HEAD.results[lang])}</h2>
 ${figs}
 <h3 class="span">${esc(L.scale[lang])}</h3>
@@ -157,7 +154,7 @@ function education(lang, o) {
 <dl class="kv">
 <div${anchor(o, degree.id)}><dt>${esc(e.year)}</dt><dd><b>${esc(e.school[lang])}</b>, ${esc(e.place[lang])}. ${esc(degree[lang])}</dd></div>
 <div${anchor(o, extra.id)}><dt>${esc(L.also[lang])}</dt><dd>${esc(extra[lang])}</dd></div>
-<div${anchor(o, courses.id)}><dt>${esc(L.courses[lang])}</dt><dd>${esc(courses[lang].replace(/^(Courses|Курсы):\s*/, ''))}</dd></div>
+<div${anchor(o, courses.id)}><dt>${esc(L.courses[lang])}</dt><dd>${esc(courses[lang].replace(/^Courses:\s*/, ''))}</dd></div>
 </dl>
 ${slot('cap', 'aitu.bmp')}`;
 }
@@ -167,10 +164,9 @@ function contact(lang, o) {
   return `<h2>${esc(HEAD.contact[lang])}</h2>
 <dl class="kv"${anchor(o, 'contact')}>
 <div><dt>${esc(L.email[lang])}</dt><dd><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></dd></div>
-<div><dt>${esc(L.phone[lang])}</dt><dd><a href="tel:${esc(c.phoneHref)}">${esc(c.phone)}</a></dd></div>
 <div><dt>linkedin</dt><dd><a href="https://www.${esc(c.linkedin)}" target="_blank" rel="noopener">${esc(c.linkedin)}</a></dd></div>
 <div><dt>github</dt><dd><a href="https://${esc(c.github)}" target="_blank" rel="noopener">${esc(c.github)}</a></dd></div>
-<div><dt>${esc(L.cv[lang])}</dt><dd><a href="${esc(c.pdf.en)}" target="_blank" rel="noopener">${esc(L.pdfEn[lang])}</a> · <a href="${esc(c.pdf.ru)}" target="_blank" rel="noopener">${esc(L.pdfRu[lang])}</a></dd></div>
+<div><dt>${esc(L.cv[lang])}</dt><dd><a href="${esc(c.pdf.en)}" target="_blank" rel="noopener">${esc(c.pdf.en.split('/').pop())}</a></dd></div>
 <div><dt>${esc(L.location[lang])}</dt><dd>${esc(CV.location[lang])}</dd></div>
 </dl>
 <p><a class="btn" href="mailto:${esc(c.email)}">${esc(L.emailBtn[lang])}</a></p>
