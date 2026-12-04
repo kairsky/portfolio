@@ -5,100 +5,98 @@
 //   bannerSVG(['ABYLAIKHAN', 'KAIRKHANOV'])         stacked lines, left aligned
 //   iconSVG('summary' | 'results' | 'experience' | 'projects' | 'skills' | 'education' | 'contact')
 //
-// Banner markup:
+// Banner markup: every pixel is its own square with a thin gap, so the grid shows.
 //   <svg class="banner__svg" viewBox=...>
-//     <g class="banner__edges">  <path class="banner__edge" style="--c:N" .../> one per glyph </g>
-//     <g class="banner__fill">   <rect style="--c:N" .../> ... </g>
+//     <g class="banner__ch" style="--i:N">              one per letter; N counts letters across all lines
+//       <rect class="banner__hit" .../>                 transparent box, so hovering a gap still counts
+//       <rect class="banner__sh" style="--d" .../>     drop shadow: a solid cell, half a cell right of and below its pixel
+//       <rect class="banner__px" style="--d;--g" .../>  the pixels
+//     </g>
 //   </svg>
-// Every fill rect covers one vertical run of cells inside one column; --c is that column's index
-// counted from the start of its line, so CSS can reveal the name column by column. Each edge path
-// carries the index of its glyph's last column, so a glyph's outline appears together with its last column.
-// The edge is the outline of the glyph shape shifted down and right, drawn behind the fill: the 3D look.
-// Colours default to currentColor; the stroke is 1.25px and does not scale with the banner.
+// --d is the pixel's delay in the brick-laying build: letters left to right, each from its bottom row up.
+// --g is the pixel's offset in the glint that sweeps diagonally across the name. CSS owns timing and colour.
 
 // ---------------------------------------------------------------- geometry
 
-const CW = 10; // cell width in viewBox units
-const CH = 13; // cell height: cells are a little taller than wide, which makes the letters tall and chunky
-const DEPTH = 6; // the edge outline sits DEPTH units right of and below the fill
+const CELL = 10; // one pixel, in viewBox units
+const GAP = 1.5; // empty space between neighbouring pixels: the grid stays visible
+const DEPTH = 0.5; // the drop shadow sits this many cells right of and below each pixel
+const ROWS = 7; // cap height
 const TRACK = 1; // empty columns between glyphs
 const SPACE = 3; // width of a space, in columns
-const LEADING = 2; // empty rows between stacked lines, measured from ink to ink
-const PAD = 2; // extra room at the right and bottom so the edge stroke is never clipped
+const LEADING = 2; // empty rows between stacked lines
+
+// Timing handed to CSS as per-pixel delays (CSS owns durations and easing).
+const LETTER_MS = 55; // brick laying: the next letter starts this much later
+const ROW_MS = 38; // inside a letter, each row up starts this much later (bricks go bottom up)
+const GLINT_MS = 9; // the glint moves one diagonal step per this many ms
 
 // ---------------------------------------------------------------- font
-// Rows top to bottom, '#' filled, '.' empty. Row 0 is the cap line and the cap height is 8 rows.
-// "n|" in front lifts the glyph n rows above the cap line (accents); rows after the 8th hang below the baseline.
-// Horizontal bars are two rows thick, side stems one column, centred stems and diagonals two columns.
+// Bold arcade face: rows top to bottom, '#' filled, '.' empty, cap height 7 rows.
+// Stems are two columns wide, bars one row high, corners square; round letters lose one corner cell.
+// Rows after the 7th hang below the baseline.
 
 const FONT = {
-  A: '.####. ###### #....# #....# ###### ###### #....# #....#',
-  B: '#####. ###### #....# #####. #####. #....# ###### #####.',
-  C: '.##### ###### #..... #..... #..... #..... ###### .#####',
-  D: '#####. ###### #....# #....# #....# #....# ###### #####.',
-  E: '###### ###### #..... #####. #####. #..... ###### ######',
-  F: '###### ###### #..... #####. #####. #..... #..... #.....',
-  G: '.##### ###### #..... #..### #..### #....# ###### .#####',
-  H: '#....# #....# #....# ###### ###### #....# #....# #....#',
-  I: '###### ###### ..##.. ..##.. ..##.. ..##.. ###### ######',
-  J: '.....# .....# .....# .....# .....# #....# ###### .####.',
-  K: '#....# #...## #..##. ####.. ####.. #..##. #...## #....#',
-  L: '#..... #..... #..... #..... #..... #..... ###### ######',
-  M: '#.....# ##...## ###.### #.###.# #..#..# #.....# #.....# #.....#',
-  N: '#....# ##...# ###..# #.##.# #..### #...## #....# #....#',
-  O: '.####. ###### #....# #....# #....# #....# ###### .####.',
-  P: '#####. ###### #....# ###### #####. #..... #..... #.....',
-  Q: '.####. ###### #....# #....# #..#.# #...## ###### .##### .....#',
-  R: '#####. ###### #....# ###### #####. #..##. #...## #....#',
-  S: '.##### ###### #..... #####. .##### .....# ###### #####.',
-  T: '###### ###### ..##.. ..##.. ..##.. ..##.. ..##.. ..##..',
-  U: '#....# #....# #....# #....# #....# #....# ###### .####.',
-  V: '#....# #....# #....# #....# ##..## .####. ..##.. ..##..',
-  W: '#.....# #.....# #.....# #..#..# #.###.# ###.### ##...## #.....#',
-  X: '#....# ##..## .####. ..##.. ..##.. .####. ##..## #....#',
-  Y: '#....# #....# ##..## .####. ..##.. ..##.. ..##.. ..##..',
-  Z: '###### ###### ....## ...##. ..##.. .##... ###### ######',
+  A: '.####. ##..## ##..## ###### ##..## ##..## ##..##',
+  B: '#####. ##..## ##..## #####. ##..## ##..## #####.',
+  C: '.##### ##.... ##.... ##.... ##.... ##.... .#####',
+  D: '#####. ##..## ##..## ##..## ##..## ##..## #####.',
+  E: '###### ##.... ##.... #####. ##.... ##.... ######',
+  F: '###### ##.... ##.... #####. ##.... ##.... ##....',
+  G: '.##### ##.... ##.... ##.### ##..## ##..## .#####',
+  H: '##..## ##..## ##..## ###### ##..## ##..## ##..##',
+  I: '###### ..##.. ..##.. ..##.. ..##.. ..##.. ######',
+  J: '....## ....## ....## ....## ##..## ##..## .####.',
+  K: '##..## ##.##. ####.. ###... ####.. ##.##. ##..##',
+  L: '##.... ##.... ##.... ##.... ##.... ##.... ######',
+  M: '##...## ###.### ####### ##.#.## ##...## ##...## ##...##',
+  N: '##..## ###.## ###### ##.### ##..## ##..## ##..##',
+  O: '.####. ##..## ##..## ##..## ##..## ##..## .####.',
+  P: '#####. ##..## ##..## #####. ##.... ##.... ##....',
+  Q: '.####. ##..## ##..## ##..## ##.### ##..## .###.# .....#',
+  R: '#####. ##..## ##..## #####. ##.##. ##..## ##..##',
+  S: '.##### ##.... ##.... .####. ....## ....## #####.',
+  T: '###### ..##.. ..##.. ..##.. ..##.. ..##.. ..##..',
+  U: '##..## ##..## ##..## ##..## ##..## ##..## .####.',
+  V: '##..## ##..## ##..## ##..## ##..## .####. ..##..',
+  W: '##...## ##...## ##...## ##.#.## ####### ###.### ##...##',
+  X: '##..## ##..## .####. ..##.. .####. ##..## ##..##',
+  Y: '##..## ##..## ##..## .####. ..##.. ..##.. ..##..',
+  Z: '###### ....## ...##. ..##.. .##... ##.... ######',
 
-  0: '.####. ###### #...## #..#.# #.#..# ##...# ###### .####.',
-  1: '..##.. ####.. ..##.. ..##.. ..##.. ..##.. ###### ######',
-  2: '#####. ###### .....# .##### #####. #..... ###### ######',
-  3: '#####. ###### .....# ..###. ..#### .....# ###### #####.',
-  4: '#...#. #...#. #...#. ###### ###### ....#. ....#. ....#.',
-  5: '###### ###### #..... #####. ###### .....# ###### #####.',
-  6: '.##### ###### #..... #####. ###### #....# ###### .####.',
-  7: '###### ###### .....# ....## ...##. ..##.. ..##.. ..##..',
-  8: '.####. ###### #....# .####. ###### #....# ###### .####.',
-  9: '.####. ###### #....# ###### .##### .....# ###### #####.',
+  0: '.####. ##..## ##.### ###.## ##..## ##..## .####.',
+  1: '..##.. .###.. ..##.. ..##.. ..##.. ..##.. ######',
+  2: '.####. ##..## ....## ...##. ..##.. .##... ######',
+  3: '#####. ....## ....## .####. ....## ....## #####.',
+  4: '##..## ##..## ##..## ###### ....## ....## ....##',
+  5: '###### ##.... ##.... #####. ....## ....## #####.',
+  6: '.####. ##.... ##.... #####. ##..## ##..## .####.',
+  7: '###### ....## ...##. ..##.. ..##.. ..##.. ..##..',
+  8: '.####. ##..## ##..## .####. ##..## ##..## .####.',
+  9: '.####. ##..## ##..## .##### ....## ....## .####.',
 
-  '-': '.... .... .... #### #### .... .... ....',
-  '.': '.. .. .. .. .. .. ## ##',
-  ',': '.. .. .. .. .. .. ## ## #.',
-  '!': '## ## ## ## ## .. ## ##',
-  '?': '#####. ###### ....## ..###. ..##.. ...... ..##.. ..##..',
-  ':': '.. ## ## .. .. ## ## ..',
-  "'": '## ## #. .. .. .. .. ..',
-  '/': '....## ...##. ...##. ..##.. ..##.. .##... .##... ##....',
-  '+': '...... ..##.. ..##.. ###### ###### ..##.. ..##.. ......',
-  _: '...... ...... ...... ...... ...... ...... ###### ######',
-  '>': '..... ##... .##.. ..##. ...## ..##. .##.. ##...',
-  '<': '..... ...## ..##. .##.. ##... .##.. ..##. ...##',
+  '-': '.... .... .... #### .... .... ....',
+  '.': '.. .. .. .. .. ## ##',
+  ',': '.. .. .. .. .. ## ## #.',
+  '!': '## ## ## ## ## .. ##',
+  '?': '.####. ##..## ....## ...##. ..##.. ...... ..##..',
+  ':': '.. ## ## .. ## ## ..',
+  "'": '## ## .. .. .. .. ..',
+  '/': '....## ....## ...##. ..##.. .##... ##.... ##....',
+  '+': '...... ..##.. ..##.. ###### ..##.. ..##.. ......',
+  _: '...... ...... ...... ...... ...... ...... ######',
+  '>': '##.... .##... ..##.. ...##. ..##.. .##... ##....',
+  '<': '....## ...##. ..##.. .##... ..##.. ...##. ....##',
 };
 
 function parseGlyph(src) {
-  let lift = 0;
-  let body = src;
-  const bar = src.indexOf('|');
-  if (bar > 0) {
-    lift = Number(src.slice(0, bar));
-    body = src.slice(bar + 1);
-  }
-  const rows = body.trim().split(/\s+/);
+  const rows = src.trim().split(/\s+/);
   const w = rows[0].length;
   const cells = [];
   rows.forEach((row, r) => {
-    for (let c = 0; c < w; c++) if (row[c] === '#') cells.push([c, r - lift]);
+    for (let c = 0; c < w; c++) if (row[c] === '#') cells.push([c, r]);
   });
-  return { w, cells, loops: trace(cells) };
+  return { w, cells };
 }
 
 const glyphCache = new Map();
@@ -108,6 +106,63 @@ function glyph(ch) {
   const g = src ? parseGlyph(src) : null;
   glyphCache.set(ch, g);
   return g;
+}
+
+// ---------------------------------------------------------------- banner
+
+function layoutLine(text) {
+  const glyphs = [];
+  let x = 0;
+  let bottom = ROWS - 1;
+  for (const ch of text) {
+    const g = ch === ' ' ? null : glyph(ch) ?? glyph('?');
+    if (!g) { x += SPACE + TRACK; continue; }
+    glyphs.push({ x, g });
+    for (const [, r] of g.cells) if (r > bottom) bottom = r;
+    x += g.w + TRACK;
+  }
+  return { glyphs, cols: Math.max(0, x - TRACK), bottom };
+}
+
+const escapeAttr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const num = (v) => Math.round(v * 100) / 100;
+
+export function bannerSVG(lines) {
+  const texts = (Array.isArray(lines) ? lines : [lines])
+    .map((s) => String(s ?? '').normalize('NFC').toUpperCase().replace(/\s+/g, ' ').trim());
+  const out = [];
+  const size = num(CELL - GAP);
+  let y = 0; // top row of the current line, in cells
+  let cols = 0;
+  let letter = 0; // counts letters across all lines: the build runs on from one line to the next
+  texts.forEach((text) => {
+    const line = layoutLine(text);
+    cols = Math.max(cols, line.cols);
+    for (const { x, g } of line.glyphs) {
+      const i = letter++;
+      const shadow = [];
+      const pixels = [];
+      for (const [c, r] of g.cells) {
+        const px = (x + c) * CELL;
+        const py = (y + r) * CELL;
+        const delay = i * LETTER_MS + (ROWS - 1 - Math.min(r, ROWS - 1)) * ROW_MS + (c % 2) * 12;
+        const glint = (x + c + y + r) * GLINT_MS;
+        const style = `style="--d:${delay}ms;--g:${glint}ms"`;
+        shadow.push(`<rect class="banner__sh" x="${px + DEPTH * CELL}" y="${py + DEPTH * CELL}" width="${CELL}" height="${CELL}" style="--d:${delay}ms"/>`);
+        pixels.push(`<rect class="banner__px" x="${px}" y="${py}" width="${size}" height="${size}" ${style}/>`);
+      }
+      out.push(`<g class="banner__ch" style="--i:${i}">`
+        + `<rect class="banner__hit" x="${x * CELL}" y="${y * CELL}" width="${(g.w + DEPTH) * CELL}" height="${(ROWS + DEPTH) * CELL}"/>`
+        + shadow.join('') + pixels.join('') + '</g>');
+    }
+    y += line.bottom + 1 + LEADING;
+  });
+  const width = (cols + DEPTH) * CELL;
+  const height = (y - LEADING + DEPTH) * CELL;
+  const label = escapeAttr(texts.join(' '));
+  return `<svg class="banner__svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMinYMid meet" role="img" aria-label="${label}" style="--cols:${cols};--letters:${letter}">`
+    + out.join('')
+    + '</svg>';
 }
 
 // ---------------------------------------------------------------- outline tracing
@@ -172,74 +227,6 @@ function pathData(loops, X, Y) {
     d += 'Z';
   }
   return d;
-}
-
-// ---------------------------------------------------------------- banner
-
-function layoutLine(text) {
-  const glyphs = [];
-  let x = 0;
-  let top = 0;
-  let bottom = 7;
-  for (const ch of text) {
-    const g = ch === ' ' ? null : glyph(ch) ?? glyph('?');
-    if (!g) { x += SPACE + TRACK; continue; }
-    glyphs.push({ x, g });
-    for (const [, r] of g.cells) {
-      if (r < top) top = r;
-      if (r > bottom) bottom = r;
-    }
-    x += g.w + TRACK;
-  }
-  return { glyphs, cols: Math.max(0, x - TRACK), top, bottom };
-}
-
-const escapeAttr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-export function bannerSVG(lines) {
-  const texts = (Array.isArray(lines) ? lines : [lines])
-    .map((s) => String(s ?? '').normalize('NFC').toUpperCase().replace(/\s+/g, ' ').trim());
-  const edges = [];
-  const fill = [];
-  let y = 0; // viewBox units: top of the current line's ink
-  let cols = 0;
-  texts.forEach((text) => {
-    const line = layoutLine(text);
-    const y0 = y - line.top * CH; // viewBox y of the cap line
-    cols = Math.max(cols, line.cols);
-
-    for (const { x, g } of line.glyphs) {
-      const d = pathData(g.loops, (c) => (x + c) * CW + DEPTH, (r) => y0 + r * CH + DEPTH);
-      edges.push(`<path class="banner__edge" vector-effect="non-scaling-stroke" style="--c:${x + g.w - 1}" d="${d}"/>`);
-    }
-
-    const byCol = new Map();
-    for (const { x, g } of line.glyphs) {
-      for (const [c, r] of g.cells) {
-        const k = x + c;
-        if (!byCol.has(k)) byCol.set(k, []);
-        byCol.get(k).push(r);
-      }
-    }
-    for (const col of [...byCol.keys()].sort((a, b) => a - b)) {
-      const rows = byCol.get(col).sort((a, b) => a - b);
-      let start = rows[0];
-      for (let i = 1; i <= rows.length; i++) {
-        if (rows[i] === rows[i - 1] + 1) continue;
-        fill.push(`<rect x="${col * CW}" y="${y0 + start * CH}" width="${CW}" height="${(rows[i - 1] - start + 1) * CH}" style="--c:${col}"/>`);
-        start = rows[i];
-      }
-    }
-
-    y = y0 + (line.bottom + 1) * CH + LEADING * CH;
-  });
-  const width = cols * CW + DEPTH + PAD;
-  const height = Math.max(CH * 8, y - LEADING * CH) + DEPTH + PAD;
-  const label = escapeAttr(texts.join(' '));
-  return `<svg class="banner__svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMinYMid meet" role="img" aria-label="${label}" style="--cols:${cols}">`
-    + `<g class="banner__edges" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="miter">${edges.join('')}</g>`
-    + `<g class="banner__fill" fill="currentColor" shape-rendering="crispEdges">${fill.join('')}</g>`
-    + '</svg>';
 }
 
 // ---------------------------------------------------------------- icons

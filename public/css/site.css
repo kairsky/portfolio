@@ -194,10 +194,14 @@ html:not(.js) .stage { display: none; }
 .banner { margin: 22px 0 14px; }
 .banner--tall { display: none; max-width: 460px; }
 .banner__svg { display: block; width: 100%; height: auto; overflow: visible; }
-.banner__fill { shape-rendering: crispEdges; }
-.banner__fill rect { fill: var(--brick-hi); stroke: var(--brick-hi); stroke-width: .02px; animation: cell 1ms step-end both; animation-delay: min(calc(var(--c, 0) * 9ms), .88s); }
-.banner__edge { fill: none; stroke: var(--brick-hi); stroke-width: 1.25px; vector-effect: non-scaling-stroke; stroke-linecap: square; animation: cell 1ms step-end both; animation-delay: min(calc(var(--c, 0) * 9ms), .88s); }
-@keyframes cell { 0% { visibility: hidden; } }
+/* the name is laid like bricks: each pixel drops in, letter by letter, bottom row first (delays from pixel.js) */
+.banner__hit { fill: transparent; }
+.banner__px { fill: var(--brick-hi); animation: lay .5s cubic-bezier(.3, .8, .4, 1) var(--d, 0ms) both, glint 7s linear calc(2.6s + var(--g, 0ms)) infinite; }
+.banner__sh { fill: #5c2415; animation: lay .5s cubic-bezier(.3, .8, .4, 1) var(--d, 0ms) both; }
+@media (hover: hover) and (pointer: fine) { .banner__ch:hover { animation: hop .45s cubic-bezier(.3, .7, .4, 1); } }
+@keyframes lay { 0% { opacity: 0; transform: translateY(-40px); } 60% { opacity: 1; transform: translateY(2px); } 80% { transform: translateY(-1px); } 100% { opacity: 1; transform: none; } }
+@keyframes glint { 0%, 1.2%, 100% { fill: var(--brick-hi); } .6% { fill: var(--brick-l); } }
+@keyframes hop { 0%, 100% { transform: none; } 40% { transform: translateY(-7px); } 70% { transform: translateY(1px); } }
 .banner-text { margin: 18px 0 12px; color: var(--brick-hi); font-size: clamp(26px, 4.6vw, 56px); font-weight: 700; line-height: 1.05; letter-spacing: .04em; }
 .tips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 3ch; margin-top: 16px; color: var(--win-dim); counter-reset: tip; }
 .tips li { position: relative; padding-left: 3.5ch; counter-increment: tip; }
