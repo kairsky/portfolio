@@ -9,7 +9,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <meta property="og:type" content="profile">
   <meta property="og:title" content="Abylaikhan Kairkhanov, AI Engineer">
-  <meta property="og:description" content="RAG and GraphRAG for building-code compliance, self-hosted inference on one L40S. An interactive CV: pick a card or ask the terminal.">
+  <meta property="og:description" content="RAG and GraphRAG for building-code compliance, self-hosted inference on one RTX PRO 6000 Blackwell. An interactive CV: pick a card or ask the terminal.">
   <link rel="canonical" href="https://abylaikhan-ai.vercel.app/">
   <meta property="og:url" content="https://abylaikhan-ai.vercel.app/">
   <meta property="og:image" content="https://abylaikhan-ai.vercel.app/og.png">
@@ -122,7 +122,7 @@
 <p class="dim">With CI/CD on GitHub Actions and Docker. <a class="cite" href="#l-fcb-4" data-cite="fcb-4">fcb-4</a></p>
 </figure>
 <h3 class="span">Scale of the systems</h3>
-<dl class="kv kv--facts"><div><dt>48 GB</dt><dd>one NVIDIA L40S runs Qwen3.6-27B (FP8), BGE-M3 and BGE-Reranker-v2-m3 <a class="cite" href="#l-dan-2" data-cite="dan-2">dan-2</a></dd></div><div><dt>4B</dt><dd>quantized LLM behind the Intent Gate router <a class="cite" href="#l-dan-3" data-cite="dan-3">dan-3</a></dd></div><div><dt>millions</dt><dd>of entities in the BIM models fed to Neo4j <a class="cite" href="#l-dan-4" data-cite="dan-4">dan-4</a></dd></div><div><dt>50,000+</dt><dd>unstructured documents in semantic analysis <a class="cite" href="#l-ftt-2" data-cite="ftt-2">ftt-2</a></dd></div></dl>
+<dl class="kv kv--facts"><div><dt>96 GB</dt><dd>one NVIDIA RTX PRO 6000 Blackwell runs Qwen3.6-35B-A3B (NVFP4), BGE-M3 and BGE-Reranker-v2-m3 <a class="cite" href="#l-dan-2" data-cite="dan-2">dan-2</a></dd></div><div><dt>4B</dt><dd>quantized LLM behind the Intent Gate router <a class="cite" href="#l-dan-3" data-cite="dan-3">dan-3</a></dd></div><div><dt>millions</dt><dd>of entities in the BIM models fed to Neo4j <a class="cite" href="#l-dan-4" data-cite="dan-4">dan-4</a></dd></div><div><dt>50,000+</dt><dd>unstructured documents in semantic analysis <a class="cite" href="#l-ftt-2" data-cite="ftt-2">ftt-2</a></dd></div></dl>
 </article>
 <article class="out" id="experience" data-out="experience">
 <p class="cmdline"><span class="ps1">visitor@abylai-cv:~$</span> experience</p>
@@ -135,7 +135,7 @@
 </header>
 <div class="job__roles">
 <h4>AI Engineer <span>architecture &amp; engineering design</span></h4>
-<ul><li id="l-dan-1">Designed and deployed a production-grade multi-stage RAG pipeline on AWS that automates compliance checks against Kazakhstan building codes, with a context-quality gate and citation repair for code-clause references.</li><li id="l-dan-2">Self-hosted the inference stack on one AWS EC2 g6e.4xlarge (NVIDIA L40S, <b>48 GB</b>): Qwen3.6-27B (FP8) on vLLM, BGE-M3 and BGE-Reranker-v2-m3 on Hugging Face TEI, increasing token throughput and cutting hosting costs.</li><li id="l-dan-3">Built a low-latency Intent Gate on a quantized 4B LLM that classifies user intent and routes traffic between local models and fallback cloud APIs to optimize resource allocation.</li><li id="l-dan-4">Built a hybrid GraphRAG subsystem on Neo4j: a Node.js IFC-to-Fragments converter ingests BIM models with millions of entities; spatial relationships between elements become Cypher queries for automated audits.</li><li id="l-dan-5">Introduced production observability: optimized Docker Compose deployment profiles and Prometheus / Grafana dashboards with a GPU exporter tracking VRAM utilization and inference latency.</li></ul>
+<ul><li id="l-dan-1">Designed and deployed a production-grade multi-stage RAG pipeline on AWS that automates compliance checks against Kazakhstan building codes, with a context-quality gate and citation repair for code-clause references.</li><li id="l-dan-2">Self-hosted inference on one NVIDIA RTX PRO 6000 Blackwell (<b>96 GB</b>) on AWS EC2: Qwen3.6-35B-A3B (NVFP4) on vLLM, BGE-M3 and BGE-Reranker-v2-m3 on Hugging Face TEI, raising token throughput and cutting hosting costs.</li><li id="l-dan-3">Built a low-latency Intent Gate on a quantized 4B LLM that classifies user intent and routes traffic between local models and fallback cloud APIs to optimize resource allocation.</li><li id="l-dan-4">Built a hybrid GraphRAG subsystem on Neo4j: a Node.js IFC-to-Fragments converter ingests BIM models with millions of entities; spatial relationships between elements become Cypher queries for automated audits.</li><li id="l-dan-5">Introduced production observability: optimized Docker Compose deployment profiles and Prometheus / Grafana dashboards with a GPU exporter tracking VRAM utilization and inference latency.</li></ul>
 </div>
 </section>
 <section class="job" id="job-ftt">
@@ -185,7 +185,7 @@
 </section>
 <section class="job" id="p-infer">
 <header class="job__head"><h3>Inference on one GPU</h3><p class="job__meta">DAN and PARTNERS · Nov 2025 – Present</p></header>
-<div class="job__roles"><p>Qwen3.6-27B (FP8) on vLLM, with BGE-M3 and BGE-Reranker-v2-m3 on Hugging Face TEI, all on one AWS EC2 g6e.4xlarge (NVIDIA L40S, <b>48 GB</b>). Prometheus and Grafana track VRAM utilization and inference latency. <span class="cites"><a class="cite" href="#l-dan-2" data-cite="dan-2">dan-2</a> <a class="cite" href="#l-dan-5" data-cite="dan-5">dan-5</a></span></p></div>
+<div class="job__roles"><p>Qwen3.6-35B-A3B (NVFP4) on vLLM, with BGE-M3 and BGE-Reranker-v2-m3 on Hugging Face TEI, all on one NVIDIA RTX PRO 6000 Blackwell (<b>96 GB</b>) on AWS EC2. Prometheus and Grafana track VRAM utilization and inference latency. <span class="cites"><a class="cite" href="#l-dan-2" data-cite="dan-2">dan-2</a> <a class="cite" href="#l-dan-5" data-cite="dan-5">dan-5</a></span></p></div>
 </section>
 <section class="job" id="p-gate">
 <header class="job__head"><h3>Intent Gate</h3><p class="job__meta">DAN and PARTNERS · Nov 2025 – Present</p></header>
@@ -203,7 +203,7 @@
 <article class="out" id="skills" data-out="skills">
 <p class="cmdline"><span class="ps1">visitor@abylai-cv:~$</span> skills</p>
 <h2>Skills by area</h2>
-<dl class="kv"><div id="l-sk-llm"><dt>llm &amp; nlp</dt><dd>RAG, GraphRAG, vLLM, Hugging Face TEI, QLoRA fine-tuning, FP8 / 4-bit quantization, embeddings and rerankers (BGE-M3, BGE-Reranker, multilingual-e5), intent routing</dd></div><div id="l-sk-data"><dt>search &amp; data</dt><dd>Qdrant (HNSW), Neo4j (Cypher), PostgreSQL, MongoDB, IFC / BIM data</dd></div><div id="l-sk-dev"><dt>development</dt><dd>Python, Go, JavaScript, Node.js, FastAPI, REST API, OpenAPI, RabbitMQ, React, Git</dd></div><div id="l-sk-infra"><dt>infrastructure</dt><dd>AWS EC2 GPU (L40S, A10G), Docker, Docker Compose, Nginx, GitHub Actions, Prometheus, Grafana</dd></div><div id="l-sk-lang"><dt>languages</dt><dd>Kazakh (native), Russian (C1), English (B2)</dd></div></dl>
+<dl class="kv"><div id="l-sk-llm"><dt>llm &amp; nlp</dt><dd>RAG, GraphRAG, vLLM, Hugging Face TEI, QLoRA fine-tuning, FP8 / 4-bit quantization, embeddings and rerankers (BGE-M3, BGE-Reranker, multilingual-e5), intent routing</dd></div><div id="l-sk-data"><dt>search &amp; data</dt><dd>Qdrant (HNSW), Neo4j (Cypher), PostgreSQL, MongoDB, IFC / BIM data</dd></div><div id="l-sk-dev"><dt>development</dt><dd>Python, Go, JavaScript, Node.js, FastAPI, REST API, OpenAPI, RabbitMQ, React, Git</dd></div><div id="l-sk-infra"><dt>infrastructure</dt><dd>AWS EC2 (RTX PRO 6000, A10G), Docker, Docker Compose, Nginx, GitHub Actions, Prometheus, Grafana</dd></div><div id="l-sk-lang"><dt>languages</dt><dd>Kazakh (native), Russian (C1), English (B2)</dd></div></dl>
 </article>
 <article class="out" id="education" data-out="education">
 <p class="cmdline"><span class="ps1">visitor@abylai-cv:~$</span> education</p>

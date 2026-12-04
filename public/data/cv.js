@@ -35,7 +35,7 @@ export const CV = {
         },
         {
           id: 'dan-2',
-          en: 'Self-hosted the inference stack on one AWS EC2 g6e.4xlarge (NVIDIA L40S, 48 GB): Qwen3.6-27B (FP8) on vLLM, BGE-M3 and BGE-Reranker-v2-m3 on Hugging Face TEI, increasing token throughput and cutting hosting costs.',
+          en: 'Self-hosted inference on one NVIDIA RTX PRO 6000 Blackwell (96 GB) on AWS EC2: Qwen3.6-35B-A3B (NVFP4) on vLLM, BGE-M3 and BGE-Reranker-v2-m3 on Hugging Face TEI, raising token throughput and cutting hosting costs.',
         },
         {
           id: 'dan-3',
@@ -167,7 +167,7 @@ export const CV = {
     {
       id: 'sk-infra',
       label: { en: 'Infrastructure' },
-      en: 'AWS EC2 GPU (L40S, A10G), Docker, Docker Compose, Nginx, GitHub Actions, Prometheus, Grafana',
+      en: 'AWS EC2 (RTX PRO 6000, A10G), Docker, Docker Compose, Nginx, GitHub Actions, Prometheus, Grafana',
     },
     {
       id: 'sk-lang',
@@ -240,7 +240,7 @@ export const PROJECTS = [
     id: 'p-infer', job: 'dan', src: ['dan-2', 'dan-5'],
     name: { en: 'Inference on one GPU' },
     text: {
-      en: 'Qwen3.6-27B (FP8) on vLLM, with BGE-M3 and BGE-Reranker-v2-m3 on Hugging Face TEI, all on one AWS EC2 g6e.4xlarge (NVIDIA L40S, 48 GB). Prometheus and Grafana track VRAM utilization and inference latency.',
+      en: 'Qwen3.6-35B-A3B (NVFP4) on vLLM, with BGE-M3 and BGE-Reranker-v2-m3 on Hugging Face TEI, all on one NVIDIA RTX PRO 6000 Blackwell (96 GB) on AWS EC2. Prometheus and Grafana track VRAM utilization and inference latency.',
     },
   },
   {
@@ -268,7 +268,7 @@ export const PROJECTS = [
 
 // Scale of the systems, as the CV states it.
 export const FACTS = [
-  { id: 'f-gpu', src: 'dan-2', value: '48 GB', label: { en: 'one NVIDIA L40S runs Qwen3.6-27B (FP8), BGE-M3 and BGE-Reranker-v2-m3' } },
+  { id: 'f-gpu', src: 'dan-2', value: '96 GB', label: { en: 'one NVIDIA RTX PRO 6000 Blackwell runs Qwen3.6-35B-A3B (NVFP4), BGE-M3 and BGE-Reranker-v2-m3' } },
   { id: 'f-gate', src: 'dan-3', value: '4B', label: { en: 'quantized LLM behind the Intent Gate router' } },
   { id: 'f-bim', src: 'dan-4', value: { en: 'millions' }, label: { en: 'of entities in the BIM models fed to Neo4j' } },
   { id: 'f-docs', src: 'ftt-2', value: '50,000+', label: { en: 'unstructured documents in semantic analysis' } },

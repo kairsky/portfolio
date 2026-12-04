@@ -117,7 +117,7 @@ export const STR = {
         own: 'Type it in the terminal below. I answer from my CV only.',
         what: 'I build RAG and GraphRAG systems that check projects against Kazakhstan building codes, and I self-host the models they run on.',
         best: 'QLoRA fine-tuning cut training VRAM by 60%, so a Qwen model fits on one GPU, and answer accuracy in the target domain went up 15%.',
-        gpu: 'One NVIDIA L40S with 48 GB: Qwen3.6-27B in FP8 on vLLM, plus BGE-M3 and BGE-Reranker-v2-m3 on TEI.',
+        gpu: 'One NVIDIA RTX PRO 6000 Blackwell with 96 GB, on AWS: Qwen3.6-35B-A3B in NVFP4 on vLLM, plus BGE-M3 and BGE-Reranker-v2-m3 on TEI.',
         study: 'Astana IT University: a bachelor\'s in Information Technology, Software Engineering, 2025. GPA 3.33 of 4.0.',
         reach: 'Email is best: kairkhanovabylai@gmail.com. LinkedIn and GitHub are in contact.',
         bye: 'Bye! I will be on site.',

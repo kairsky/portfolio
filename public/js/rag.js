@@ -30,7 +30,7 @@ export function tokens(text) {
 
 // Words visitors use that the CV spells differently. Keys and values are stems.
 const ALIAS = {
-  gpu: ['l40s', 'a10g', 'nvidia', 'vram', 'vllm', 'inferenc', 'cuda'],
+  gpu: ['rtx', 'blackwell', 'a10g', 'nvidia', 'vram', 'vllm', 'inferenc', 'cuda'], blackwell: ['rtx', 'nvfp4'], card: ['rtx', 'a10g', 'nvidia'],
   host: ['self', 'vllm', 'tei', 'inferenc'], run: ['vllm', 'tei', 'inferenc', 'self'],
   graph: ['graphrag', 'neo4j', 'cypher'], vector: ['qdrant', 'hnsw', 'embedding'], search: ['qdrant', 'hnsw', 'retriev'],
   finetun: ['qlora', 'fine', 'tuned'], fine: ['qlora'], train: ['qlora'], inferenc: ['vllm', 'tei'],

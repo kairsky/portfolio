@@ -39,7 +39,7 @@ const L = {
   focusText: { en: 'RAG and GraphRAG pipelines, self-hosted LLM inference, vector and graph search' },
 };
 
-// Numbers with a unit (60%, 5×, 48 GB, 150 ms, 50,000+) are printed bold, as in a log.
+// Numbers with a unit (60%, 5×, 96 GB, 150 ms, 50,000+) are printed bold, as in a log.
 const NUM = /(?<![\p{L}\d.\-])(?:[−+~]|<\s?)?(?:\d{1,3}(?:[,  ]\d{3})+|\d+(?:\.\d+)?)\s?(?:%|×|\+|GB|ms)(?![\p{L}\d])/gu;
 export function hl(text) {
   const s = String(text ?? '');
